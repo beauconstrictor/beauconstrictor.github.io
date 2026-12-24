@@ -69,6 +69,13 @@ iemulator for an entirely custom computer architecture and have written a BIOS,
 ibootloader, kernel, filesystem and programming language entirely from scratch,
 iall in assembly to run on that system.
 i
+iThe Ozpex S6 took things further. It is a radical simplification of my previous
+iarchitectures designed to be simple enough to implement in hardware, on
+ibreadboards, using a custom CPU. To make this useable for a developer, an
+iungodly amount of work hard to go into the toolchain: an expressive macro
+iassembler, a completely custom programming language and compiler, and a
+idebugger.
+i
 i----------
 iContact me
 i----------

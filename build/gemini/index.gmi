@@ -44,6 +44,8 @@ This has since led me down a rabbit-hole of learning C, and eventually Assembly 
 
 So I created the 'Ozpex' family of projects, where I designed and implemented an emulator for an entirely custom computer architecture and have written a BIOS, bootloader, kernel, filesystem and programming language entirely from scratch, all in assembly to run on that system.
 
+The Ozpex S6 took things further. It is a radical simplification of my previous architectures designed to be simple enough to implement in hardware, on breadboards, using a custom CPU. To make this useable for a developer, an ungodly amount of work hard to go into the toolchain: an expressive macro assembler, a completely custom programming language and compiler, and a debugger.
+
 ## Contact me
 
 => mailto:beauconstrictor@tilde.team By email: beauconstrictor@tilde.team
