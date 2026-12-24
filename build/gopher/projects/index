@@ -20,6 +20,6 @@ hOzpex Micro - A custom, extensible, retro computer architecture built around th
 hZ80.	/beauconstrictor/ozpex-micro	github.com	443
 hpasswords.sh - A super simple password manager that uses a single encrypted text	/beauconstrictor/passwords.sh	github.com	443
 hfile.	/beauconstrictor/passwords.sh	github.com	443
-hA four-protocol server for Gemini, Gopher, HTTP(S) and Finger.	/beauconstrictor/quadraserve	github.com	443
+hQuadraserve - A four-protocol server for Gemini, Gopher, HTTP(S) and Finger.	/beauconstrictor/quadraserve	github.com	443
 hSlither - A simple single-player demake of slither.io.	/beauconstrictor/slither	github.com	443
 i
