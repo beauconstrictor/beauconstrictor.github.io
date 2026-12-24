@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Madlad</title>
+
+    <style>
+        header {
+            background-color: #252422;
+        }
+
+        .header-content a {
+            color: #a89984;
+            font-family: sans-serif;
+        }
+
+        body {
+            background-color: #282724;
+            color: #e9cd96;
+        }
+
+        article pre {
+            scrollbar-color: #a89984;
+            color: #f3cc62;
+        }
+
+        article p, article pre, article a, article li {
+            margin-left: 20px;
+        }
+
+        article a {
+            text-decoration: none;
+            color: #fff7e6;
+            font-weight: 600;
+        }
+
+        article a:visited {
+            font-weight: 200;
+        }
+
+        article a::before, article li::before {
+            content: "> ";
+            display: block;
+            height: 0;
+            position: relative;
+            right: 2ch;
+            font-weight: 900;
+        }
+
+        article a::before {
+            content: "> ";
+            color: #458588;
+        }
+
+        article li::before {
+            content: "* ";
+            color: #f3cc62;
+        }
+
+        article li {
+            list-style: none;
+        }
+
+        article a:visited {
+            color: #b16286;
+        }
+
+        h1,h2,h3 {
+          color: #fff7e6;
+        }
+
+        :root {
+            font-size: 15px;
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+        }
+
+        ::selection {
+            background: #d65d0e;
+            color: #282828;
+        }
+
+        article {
+            max-width: 70ch;
+            padding: 30px;
+
+            margin: auto;
+
+            font-family: monospace;
+
+            padding-top: 60px;
+            padding-bottom: 200px;
+        }
+
+        article p,
+        article li {
+            line-height: 1.7rem;
+            font-size: 1.1rem;
+        }
+
+        article ul {
+            padding: 7px;
+        }
+
+        article h1 {
+            font-size: 2rem;
+            padding-bottom: 10px;
+        }
+
+        article h2 {
+            font-size: 1.7rem;
+        }
+
+        article pre {
+            font-size: 0.9rem;
+            padding: 20px 0;
+            overflow-x: auto;
+        }
+
+        article a {
+            display: block;
+            cursor: pointer;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+
+        header {
+            width: 100%;
+            height: 80px;
+        }
+
+        .header-content {
+            height: 40px;
+            line-height: 40px;
+            position: relative;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            max-width: 70ch;
+        }
+
+        .icon {
+            display: inline;
+            image-rendering: crisp-edges;
+        }
+
+        .header-content a {
+            font-size: 1.6rem;
+            text-transform: uppercase;
+            text-decoration: none;
+            float: right;
+        }
+
+        body.js-disabled .header-content a {
+            text-align: center;
+            float: inherit;
+            width: 100%;
+            display: block;
+        }
+
+        @media screen and (max-width: 90ch) {
+            .header-content {
+                max-width: calc(70ch - 250px);
+            }
+        }
+
+        small {
+          opacity: 0.3;
+          position: relative;
+          top: 100px;
+        }
+    </style>
+</head>
+
+<body class="js-disabled">
+    <header>
+        <div class="header-content">
+            <a href="/me">beauconstrictor</a>
+        </div>
+    </header>
+
+    <article>
+        <h1>Madlad</h1><p>Madlad is an (unstable) fullscreen modal text editor that takes heavy inspiration from vi.</p><pre>        ((((((((((()
+       /  _____   /|
+      /  /____/  /-|
+     /          /--|
+    /          /---|
+   /__________/----|
+       |-----------|
+       |-----------|
+   jgs '-----------'
+</pre><p>Madlad's main standout feature is it's modularity. All commands and plugins are implemented as shell scripts. Even when you type a colon command, your text is passed straight to the shell to execute. These commands are called with a modified path that provides access to all the Madlad-specific commands like w, q and so on.</p><div><a href="/~beauconstrictor/git/madlad.git">MADLAD's git repository, if you want to try it out</a></div><h2>CSRPC</h2><p>At the core of Madlad's modular scripting system is CSRPC, a tiny C library intended as an alternate to including a big scripting language dependency in your project - which is oftentimes larger than the project itself - or (god forbid) rolling your own DSL.</p><div><a href="https://github.com/beauconstrictor/csrpc">CSRPC on Github</a></div><p>When you tell CSRPC to execute a command, it simply calls out to the shell to run that command and captures it's output. However, it always prefixes your command with a small script that defines your project's domain-specific environment (special programs in path, small base functions and so on). Everything is built in layers on top of CSRPC's base binary, 'sc' that is able to send messages back to CSRPC as the command runs.</p><p>CSRPC blocks for the lifetime of the command and listens for messages during that time. If a message is received, it is passed as-is to the project to handle it. In the case of Madlad, these messages implement base operations like inserting text, moving the cursor and changing settings.</p><h2>Syntax highlighting</h2><p>In order to keep the codebase small, I didn't implement an LSP server or other fancy language parsing to get simple highlighting. Instead, highlighters are implemented as dynamic libraries that are loaded at runtime, all with a single 'highlight' routine that takes in a string of a single line and outputs a version with ANSI escape sequences in it, representing the highlighted text. While incredibly basic, and unable to support multiline structures, this system suffices for now.</p><h2>Text model</h2><p>Madlad uses a rather unique model to represent text internally. In technical terms, a buffer is represented as a linked list of fixed-length line strings, with a separate gap buffer representing changes made to the current line. When you change line, those changes are flushed back to the linked list and the contents of the gap buffer are marked as irrelevant. Then, when you make your first edit in a different line, that line's contents are copied into the gap buffer and the change is made. This keeps edits fast and allows a primitive single-step undo of certain types of operations (by simply discarding the gap buffer). However, you can't undo things like entire line deletions as they never have to bother with the gap buffer in the first place.</p><h2>DSH</h2><p>The environment created by CSRPC and the various base wrapper commands around it that Madlad implements is called DSH, short for domain-specific shell, although this is still of course POSIX sh.</p><p>Commands are layered on top of each other to create increasingly abstract behaviours, and you can access commands from any one of these layers to most conveniently represent what you want to do.</p><p>For example, there is a base command 'getv' that returns the value of a Madlad state variable. Then there is an abbreviation called 'g' that is defined like this:</p><pre>g() { getv $@; }
+</pre><p>Some of these state variables (referred to as 'states' from now on) are so-called 'flags' - boolean values. Get returns the strings 'yes' and 'no' to represent these booleans, which can be cumbersome to work with from within a shell script, so you could implement a wrapper command called 'check-flag' like this:</p><pre>val=$(getv "$@")
+[ "$val" = "no" ] && exit 1
+</pre><p>This command wraps 'getv' to return a flag's boolean value as an exit code. Then, you can do checks like this:</p><pre>if check-flag unsaved; then
+  echo "unsaved :("
+else
+  echo "saved :)"
+fi
+</pre><p>Checks like this will eventually be included in common commands like 'quit' and 'edit' to make sure you save your changes before running them. In-keeping with POSIX style, a '-f' flag like ':q -f' will be used in place of the vim-style ':!q'.</p><h2>Base commands</h2><p>After revealing these abstractions that power the commands in Madlad, you might be left wondering how the base commands work. In reality, the base commands are just thin wrappers around 'sc', the IPC client binary provided CSRPC. This command sends it's arguments as a message to Madlad, which is what actually handles base commands. For example, the 'getv' base command is implemented like this:</p><pre>getv() { sc getv $@; } # variable
+</pre><p>As you can see, it really is a thin wrapper. These wrappers exist to hide the internals of CSRPC, and there is a wrapper for every possible 'sc' command, so you never need to touch 'sc' directly.</p><h2>The name</h2><p>There's not really much of a story behind the name 'Madlad'. It started of as 'Medled', meaning 'Line editor; modal editor' but that sounded weird so i just changed it to the common phrase 'Mad lad', which I suppose reflects the 'mad' nature of using shell scripts for everything, but you really shouldn't read too deep into it.</p>
+
+        <center>
+          <small>Last modified at 22:06 on 26 June 2026</small>
+        </center>
+    </article>
+
+    <script>
+        const darkColours = [
+            "#fb4934",
+            "#b8bb26",
+            "#fabd2f",
+            "#83a598",
+            "#d3869b",
+            "#8ec07c",
+            "#d65d0e",
+        ];
+        const darkBg = "#252422";
+
+        const size = 40;
+        const cells = 5;
+
+        function hashString(str) {
+            let hash = 2166136261;
+            for (let i = 0; i < str.length; i++) {
+                hash ^= str.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+            return hash >>> 0;
+        }
+
+        function mulberry32(a) {
+            return function () {
+                a |= 0;
+                a = a + 0x6D2B79F5 | 0;
+                let t = Math.imul(a ^ a >>> 15, 1 | a);
+                t ^= t + Math.imul(t ^ t >>> 7, 61 | t);
+                return ((t ^ t >>> 14) >>> 0) / 4294967296;
+            };
+        }
+
+        function createIdenticon(bg, colours, seed) {
+            const seedHash = hashString(seed);
+            const rand = mulberry32(seedHash);
+
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, size, size);
+
+            const cellSize = size / cells;
+            const half = Math.ceil(cells / 2);
+
+            const columnColors = Array.from({ length: half }, () =>
+                colours[Math.floor(rand() * colours.length)]
+            );
+
+            for (let y = 0; y < cells; y++) {
+                for (let x = 0; x < half; x++) {
+                    if (rand() > 0.5) {
+                        const mirrorX = cells - x - 1;
+
+                        ctx.fillStyle = columnColors[x];
+
+                        ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                        ctx.fillRect(mirrorX * cellSize, y * cellSize, cellSize, cellSize);
+                    }
+                }
+            }
+
+            return canvas;
+        }
+
+        function setFavicon(canvas) {
+            const faviconURL = canvas.toDataURL('image/png');
+
+            let link = document.querySelector("link[rel~='icon']");
+            if (!link) {
+                link = document.createElement('link');
+                link.rel = 'icon';
+                document.head.appendChild(link);
+            }
+
+            link.href = faviconURL;
+        }
+
+        function drawIdenticon(bg, colours) {
+            const existingIdenticon = document.querySelector(".icon");
+            if (existingIdenticon) {
+                existingIdenticon.remove();
+            }
+
+            const hostnameFull = `${location.hostname}:${location.port}`;
+            const identicon = createIdenticon(bg, colours, hostnameFull);
+            identicon.classList.add("icon");
+            const iconContainer = document.querySelector(".header-content");
+            document.body.classList.remove("js-disabled");
+            iconContainer.insertAdjacentElement("afterbegin", identicon);
+
+            setFavicon(identicon);
+        }
+
+        drawIdenticon(darkBg, darkColours);
+
+        const header = document.querySelector("header");
+        header.addEventListener("click", () => location.href = "/me");
+        header.style.cursor = "pointer";
+    </script>
+</body>
+
+</html>

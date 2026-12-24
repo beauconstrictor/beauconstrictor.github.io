@@ -1,0 +1,116 @@
+i================================================
+iOzpex S6 & S6ASM - A journey through abstraction
+i================================================
+i
+i> Reader beware, this page is a departure from my usual project-page style.
+i
+iThe Ozpex S6 is a fictional, extremely barebones 8-bit computer architecture
+idesigned to be as simple to implement in hardware as possible, by eschewing all
+isense of positive developer experience.
+i
+iAt its core is the 'SUBLEQ A B C' instruction, which does these 3 things:
+i
+i1. Read the contents at address A,
+i2. subtract that from the contents at address B, and write back to B.
+i3. Then, if the result was less than or equal to zero (when interpreted with
+itwo's complement), jump to C.
+i
+iThat's it! From this, though, you get Turing-completeness, so you can do just as
+imuch as you can do on any other 8-bit machine (memory and clock speed
+inotwithstanding).
+i
+i--------------------
+iThe fundamental flaw
+i--------------------
+i
+iOne of the foundational ideas of building a computer based on subleq is that,
+iwhile your CPU gets considerably simpler, its complexity has to move somewhere,
+iand that somewhere is usually the software that runs on it.
+i
+iA good example is the potential branch inherent in every SUBLEQ. In reality,
+imost of the instructions in a conventional assembly program _aren't_ branches,
+iand the only way to _not_ branch with subleq is to set your branch target to the
+inext instruction. Take a minute to think about how ridiculous that is, next to
+iCPUs with relative jumps to make the branches that they _do_ have to take as
+ismall as possible. Hence, the S6 is prone to a problem that I call 'death by
+ilabels', wherein any and all assembly programs that you create drown in a
+ilabels, since you need one after almost every subleq, to convince the processor
+ito just run your instructions sequentially, as it should.
+i
+i----------
+iSalvation?
+i----------
+i
+iAlas, you don't really have to write S6 code like this. My S6 assembler, s6asm,
+ileans heavily on a concept called _macros_. This is where lines that resemble
+iordinary machine instructions are actually _expanded_ during assembly into a
+ilarger series of instructions (or, potentially, more macros, which are
+ithemselves expanded into instructions). The obvious downside of this is that S6
+iprograms are already rather large (recall that every instruction takes up 6
+ibytes), and hiding complexity like this compounds that problem, causing code
+isize to balloon. The assembler's INC macro, for instance (conceptually one of
+ithe simplest possible instructions) occupies a whopping 24 bytes of program
+ispace!
+i
+hs6asm, the assembler for the Ozpex S6.	/beauconstrictor/s6asm	github.com	443
+i
+iNevertheless, the S6 assembly language is an undeniable improvement in developer
+iexperience, which I believe should come first in a hobby project of this sort.
+i
+i-----------------------------------------
+iThe salvation is neither free nor perfect
+i-----------------------------------------
+i
+iThere is, however, another hiccup on our road to disguising SUBLEQ as a
+iconventional assembly language. Take, for instance, the 'inc' instruction from
+ibefore, which adds 1 to the value in a memory address. To be able to add or
+isubtract anything from a variable with subleq, you need to store that thing in
+imemory. This means you can't just write 'ADD 1 X', because '1', as a constant,
+idoesn't really exist. As written, this would add whatever is in memory address
+i0x0001 to X, which could be anything (including X itself). The intuitive
+isolution to this problem is to place the number one in ROM somewhere, with a
+ilabel pointing to it. To do this in our assembly language:
+i
+ione: .byte 1
+i
+iThe obvious downside is that this brings us back to our original problem of
+ilabel fatigue. To remedy this, S6 assembly language introduces a new concept,
+i_immediate values_, where constants get translated during assembly to addresses
+icontaining those constants. Evidently, the only way to solve subleq's problems
+iis with an ever-growing collection of inherently flawed abstractions. Immediate
+ivalues look elegant on the surface: they can be used anywhere normal memory
+iaddresses can (because that's really all they are) and address the problem
+iperfectly. The downside is that using them requires including a 256-byte table
+iof values at the end of your program - yet more 'bloat' in the name of DX.
+i
+iThe immediate system is opt-in in my assembler, and you enable it with an
+iinclude directive. With that include in your program, the assembler
+iautomatically generates a table of labels and bytes, like the one above, but
+iwith all 256 possible byte values during preprocessing. Not only that, but each
+ibyte value gets many, many aliases to account different amounts of zero-padding,
+idifferent numeral bases, and even character constants. If you do use immediates,
+ithough, you might want refrain from inspecting the assembler after
+imacro-expansion - this is because all those aliases cause the size of the source
+ito explode to almost 2000 lines, for even the simplest of programs. Luckily,
+ilabels take up 0 bytes, as they are just human readable names for what already
+iexists, so the table collapses back down to 256 bytes in the final binary - a
+imuch more manageable problem.
+i
+iFor some examples of immediates, as well as the rest of S6 assembly's syntax,
+irefer to my assembler's README (the link is above).
+i
+i---------------------------------
+iC is an attractor for abstraction
+i---------------------------------
+i
+iIn theory, you could continue to push this abstraction further, presumably
+ieventually landing on a C compiler.
+i
+hAs it turns out, someone has done exactly that.	/christianad11/subleq	github.com	443
+i
+iHowever, I stopped there. I didn't want this project to become an exercise in
+iabstraction or language design, and I certainly didn't want to completely lose
+isight of the very quirk that makes this language interesting: it's limitation.
+iWhen you can program your SUBLEQ emulator in C, why even compile it to SUBLEQ -
+iwhy not just run that C program directly on your computer?
+i

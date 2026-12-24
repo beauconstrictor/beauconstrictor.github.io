@@ -1,0 +1,92 @@
+i========
+iOS/Micro
+i========
+i
+iS/Micro is an exokernel-style DOS for the Ozpex Micro computer architecture.
+i
+i                          _______
+i                         | ___  o|
+i                         |[_-_]_ |
+i      ______________     |[_____]|
+i     |.------------.|    |[_____]|
+i     || OS/M       ||    |[====o]|
+i     || $_         ||    |[_.--_]|
+i     ||            ||    |[_____]|
+i     ||            ||    |      :|
+i     ||____________||    |      :|
+i .==.|""  ......    |.==.|      :|
+i |::| '-.________.-' |::||      :|
+i |''|  (__________)-.|''||______:|
+i `""`_.............._\""`______
+i    /:::::::::::'':::\`;'-.-.  `\
+i   /::=========.:.-::"\ \ \--\   \
+i   \`""""""""""""""""`/  \ \__)   \
+ijgs `""""""""""""""""`    '========'
+i
+iOS/Micro has a unique architecture that heavily leans on the extensibility and
+idiscoverability of the Ozpex Micro itself. This allows the concept of drivers
+iand standard system calls to be completely omitted, in favour of programs simply
+istatically linking all the runtime support they will need.
+i
+iBecause of this, the OS will not run on any old computer, but Ozpex
+iMicro-compatible computers specifically. This is a computer architecture that I
+icreated, inspired by the IBM PC de-facto standard, and the CP/M operating
+isystem. Where the Ozpex Micro stands out is in its simplicity, making
+idevelopment a breeze despite being forced to do so in Z80 assembly.
+i
+hCheck out the Github repository for this project if you want to try it out.	/beauconstrictor/os-micro	github.com	443
+9OS/M's git repository, if you want to try it out	/~beauconstrictor/git/os-micro.gittilde.team	70
+i
+i-----------
+iInspiration
+i-----------
+i
+iI started OS/M (and the entirety of the Ozpex Micro) after discovering the Forth
+iprogramming language. I liked the idea of writing a JIT compiler for it, but
+iwasn't sure how to approach this in C, my usual language. Instead, I began to
+irationalise the completely unhinged idea of designing an entirely new computer
+iarchitecture, bootloader, operating system and filesystem from scratch all to
+ihost the language.
+i
+i------------------
+iStand-out features
+i------------------
+i
+i* DX - OS/M is a refreshingly easy system to target, without complex APIs or
+ilegacy mess.
+i* Custom filesystem - OS/M uses a custom designed flat filesystem known as
+iFS/128 that fits perfectly on Ozpex Micro disks and is incredibly simple and
+ifast.
+i* Simplicity - A single person can easily understand the entire OS stack, making
+iOS/M a great learning tool if you want to read open source code.
+i
+i-----------------------
+iOn the term 'exokernel'
+i-----------------------
+i
+iOS/M is implemented as an 'exokernel', a kernel that minimises hardware
+iabstraction, as the Ozpex Micro's device model usually includes all the
+iabstraction necessary for portable programs. This keeps the implementation
+isimple and makes it easy to cross-compile programs for the OS without special
+itooling (as there is no executable format, per-se) as long as the required
+ilibraries are present.
+i
+hExokernels on Wikipedia	/wiki/Exokernel	en.wikipedia.org	443
+i
+i--------------
+iImplementation
+i--------------
+i
+iThe operating system is split into 3 main components:
+i
+i* The bootloader: the first program started at boot-time, executes a special
+ifile called kernel.sys
+i* The standard libraries - statically linked in every executable, including the
+ishell, these libraries implement I/O, the filesystem, and device control.
+i* The shell - an executable like any other, except loaded at a special address
+iso it can exist alongside another program. Stored in the hidden file '_k'.
+i* Forth - a JIT compiler of a modified version of the FORTH language that allows
+iyou to develop software on-device in the included text editor.
+i
+iEach of these components builds on the last to finally create a usable system.
+i

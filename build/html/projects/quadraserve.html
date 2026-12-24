@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quadraserve</title>
+
+    <style>
+        header {
+            background-color: #252422;
+        }
+
+        .header-content a {
+            color: #a89984;
+            font-family: sans-serif;
+        }
+
+        body {
+            background-color: #282724;
+            color: #e9cd96;
+        }
+
+        article pre {
+            scrollbar-color: #a89984;
+            color: #f3cc62;
+        }
+
+        article p, article pre, article a, article li {
+            margin-left: 20px;
+        }
+
+        article a {
+            text-decoration: none;
+            color: #fff7e6;
+            font-weight: 600;
+        }
+
+        article a:visited {
+            font-weight: 200;
+        }
+
+        article a::before, article li::before {
+            content: "> ";
+            display: block;
+            height: 0;
+            position: relative;
+            right: 2ch;
+            font-weight: 900;
+        }
+
+        article a::before {
+            content: "> ";
+            color: #458588;
+        }
+
+        article li::before {
+            content: "* ";
+            color: #f3cc62;
+        }
+
+        article li {
+            list-style: none;
+        }
+
+        article a:visited {
+            color: #b16286;
+        }
+
+        h1,h2,h3 {
+          color: #fff7e6;
+        }
+
+        :root {
+            font-size: 15px;
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+        }
+
+        ::selection {
+            background: #d65d0e;
+            color: #282828;
+        }
+
+        article {
+            max-width: 70ch;
+            padding: 30px;
+
+            margin: auto;
+
+            font-family: monospace;
+
+            padding-top: 60px;
+            padding-bottom: 200px;
+        }
+
+        article p,
+        article li {
+            line-height: 1.7rem;
+            font-size: 1.1rem;
+        }
+
+        article ul {
+            padding: 7px;
+        }
+
+        article h1 {
+            font-size: 2rem;
+            padding-bottom: 10px;
+        }
+
+        article h2 {
+            font-size: 1.7rem;
+        }
+
+        article pre {
+            font-size: 0.9rem;
+            padding: 20px 0;
+            overflow-x: auto;
+        }
+
+        article a {
+            display: block;
+            cursor: pointer;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+
+        header {
+            width: 100%;
+            height: 80px;
+        }
+
+        .header-content {
+            height: 40px;
+            line-height: 40px;
+            position: relative;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            max-width: 70ch;
+        }
+
+        .icon {
+            display: inline;
+            image-rendering: crisp-edges;
+        }
+
+        .header-content a {
+            font-size: 1.6rem;
+            text-transform: uppercase;
+            text-decoration: none;
+            float: right;
+        }
+
+        body.js-disabled .header-content a {
+            text-align: center;
+            float: inherit;
+            width: 100%;
+            display: block;
+        }
+
+        @media screen and (max-width: 90ch) {
+            .header-content {
+                max-width: calc(70ch - 250px);
+            }
+        }
+
+        small {
+          opacity: 0.3;
+          position: relative;
+          top: 100px;
+        }
+    </style>
+</head>
+
+<body class="js-disabled">
+    <header>
+        <div class="header-content">
+            <a href="/me">beauconstrictor</a>
+        </div>
+    </header>
+
+    <article>
+        <h1>Quadraserve</h1><p>Quadraserve is a small server that implements 4 different protocols and serves your pages over them simultaneously.</p><pre>             _                                      _
+        ~0  (_|  . - ' - . _ . - ' - . _ . - ' - . |_)  O
+       |(_~|^~~|                                  |~~^|~_)|
+       TT/_ T"T                                    T"T _\HH
+jgs^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+</pre><p>Quadraserve supports:</p><ul><li>HTTP(S) - The classic and by far most common protocol</li><li>Gemini  - A modern, aggressively minimalist alt-web protocol</li><li>Gopher  - An old competitor of HTTP from back in the day</li><li>Finger  - Because Quadraserve sounded better than Triserve</li></ul><div><a href="https://portal.mozz.us/gemini/geminiprotocol.net">The Gemini protocol</a></div><div><a href="https://portal.mozz.us/gopher/gopher.floodgap.com">The Gopher protocol</a></div><p>Quadraserve is primarily a static web server that serves files from a directory, much like Python's 'http.server'. However, you do have access to more interactive functionality, available from all 4 protocols (a major challenge in it's own right - I'm looking at you, Finger) through a system akin to CGI.</p><div><a href="/~beauconstrictor/git/quadraserve">Quadraserve's git repository if you want to try it out</a></div><h2>Modules</h2><p>Quadraserve's interactivity comes from a system of 'modules', which behave like API endpoints that send and receive strings of text (both optional). Pages can have buttons and forms of sorts in the form of links to modules, which are automatically recognised and prompt the user for input before calling the endpoint and displaying the result. If you're familiar with CGI scripts, modules aren't too different.</p><div><a href="https://en.wikipedia.org/wiki/Common_Gateway_Interface">CGI on Wikipedia</a></div><p>Modules can be used for a variety of simple systems, all in-keeping with the small-web feel of Quadraserve. Some examples:</p><ul><li>A contact form</li><li>A comment system</li><li>A text adventure game!</li><li>etc.</li></ul><h2>Implementation</h2><p>Quadraserve is implemented in Nim, a fast, compiled language with Python-like syntax. Nim is my go-to language for more complex software or programs involving networking (networking in C is a huge headache).</p><div><a href="https://nim-lang.org">The Nim programming language</a></div><p>Each protocol handler compiles down to a separate binary which are all statically linked to the common core, 'content.nim', which implements routing and modules.</p><p>Gemini is the most first-class protocol, as pages are written in Gemtext, the protocol's markup language. The module system also naturally translate to Gemini's special response codes that request the client for user input.</p><p>For other protocols, the Gemtext source is translated on-the-fly to the protocol's most appropriate format and then the response is sent. For Gopher and Finger, the source is more-or-less downgraded to plaintext. For HTTP, the source is converted to HTML and inserted into a page template, which you can design yourself. A template is also provided that resembles the page you're on right now!</p>
+
+        <center>
+          <small>Last modified at 20:51 on 21 June 2026</small>
+        </center>
+    </article>
+
+    <script>
+        const darkColours = [
+            "#fb4934",
+            "#b8bb26",
+            "#fabd2f",
+            "#83a598",
+            "#d3869b",
+            "#8ec07c",
+            "#d65d0e",
+        ];
+        const darkBg = "#252422";
+
+        const size = 40;
+        const cells = 5;
+
+        function hashString(str) {
+            let hash = 2166136261;
+            for (let i = 0; i < str.length; i++) {
+                hash ^= str.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+            return hash >>> 0;
+        }
+
+        function mulberry32(a) {
+            return function () {
+                a |= 0;
+                a = a + 0x6D2B79F5 | 0;
+                let t = Math.imul(a ^ a >>> 15, 1 | a);
+                t ^= t + Math.imul(t ^ t >>> 7, 61 | t);
+                return ((t ^ t >>> 14) >>> 0) / 4294967296;
+            };
+        }
+
+        function createIdenticon(bg, colours, seed) {
+            const seedHash = hashString(seed);
+            const rand = mulberry32(seedHash);
+
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, size, size);
+
+            const cellSize = size / cells;
+            const half = Math.ceil(cells / 2);
+
+            const columnColors = Array.from({ length: half }, () =>
+                colours[Math.floor(rand() * colours.length)]
+            );
+
+            for (let y = 0; y < cells; y++) {
+                for (let x = 0; x < half; x++) {
+                    if (rand() > 0.5) {
+                        const mirrorX = cells - x - 1;
+
+                        ctx.fillStyle = columnColors[x];
+
+                        ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                        ctx.fillRect(mirrorX * cellSize, y * cellSize, cellSize, cellSize);
+                    }
+                }
+            }
+
+            return canvas;
+        }
+
+        function setFavicon(canvas) {
+            const faviconURL = canvas.toDataURL('image/png');
+
+            let link = document.querySelector("link[rel~='icon']");
+            if (!link) {
+                link = document.createElement('link');
+                link.rel = 'icon';
+                document.head.appendChild(link);
+            }
+
+            link.href = faviconURL;
+        }
+
+        function drawIdenticon(bg, colours) {
+            const existingIdenticon = document.querySelector(".icon");
+            if (existingIdenticon) {
+                existingIdenticon.remove();
+            }
+
+            const hostnameFull = `${location.hostname}:${location.port}`;
+            const identicon = createIdenticon(bg, colours, hostnameFull);
+            identicon.classList.add("icon");
+            const iconContainer = document.querySelector(".header-content");
+            document.body.classList.remove("js-disabled");
+            iconContainer.insertAdjacentElement("afterbegin", identicon);
+
+            setFavicon(identicon);
+        }
+
+        drawIdenticon(darkBg, darkColours);
+
+        const header = document.querySelector("header");
+        header.addEventListener("click", () => location.href = "/me");
+        header.style.cursor = "pointer";
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,90 @@
+i===========
+iOzpex Micro
+i===========
+i
+iThe Ozpex Micro is a fictional, extensible 8-bit computer architecture similar
+iin intent to the IBM PC de facto standard, but designed to be easy to comprehend
+iand develop software for.
+i
+i            .---.
+i           /     \
+i           \.@-@./
+i           /`\_/`\
+i          //  _  \\
+i         | \     )|_
+i        /`\_`>  <_/ \
+i     jgs\__/'---'\__/
+i
+iAt its core, the Ozpex Micro is essentially a standard that emulators and
+imotherboards must follow in order to be labelled 'Ozpex Micro-compatible'. I
+ihave developed an emulator (and small BIOS) for this architecture so that I can
+irun software that I design for it without having to build a physical, compliant
+icomputer.
+i
+iIf you're confused, don't worry. It can be hard to understand what exactly the
+iOzpex family is. Hopefully this clears it up: 'Ozpex' is a designed architecture
+iand software stack implemented in software in the modern day, not a physical
+ihardware standard from the 70s/80s.
+i
+1If you want to get some serious software running on the Micro, you can try to	/~beauconstrictor/projects/os-micro	tilde.team	70
+1boot my custom operating system, OS/M.	/~beauconstrictor/projects/os-micro	tilde.team	70
+9Ozpex Micro's git repository, if you want to try it out	/~beauconstrictor/git/ozpex-micro.gittilde.team	70
+i
+i------------------
+iDesigning the spec
+i------------------
+i
+iI began this project simply because I had an idea in my head: I wanted to create
+ia computer architecture that people who (like me) are fascinated by low-level
+icomputing systems and standards can develop software for without the headaches
+iof ensuring compliance with the backward-compatible mess that makes up modern
+icomputers.
+i
+iAt the core of the spec is the block device system. A motherboard or emulator
+ican support up to 256 different block devices - expansion cards with
+istandardised APIs that allow each and every unique hardware configuration to be
+irecognised and accepted gracefully by the operating system.
+i
+iComplementing the block device system are the 256 different serial ports. Unlike
+ithe much more general purpose block devices, these are easy-access ports that
+iprogams can write bytes to to get them to appear on the screen or a printer.
+iSoftware can't enumerate these ports like they can with block devices, so they
+iare usually used when a user decides to print a file. The program will prompt
+ithe user for the number of a serial port and it will just write the bytes to it,
+ino questions asked. Serial port 0 is a special case that is guaranteed to map to
+ithe computer's terminal or display, and is the primary way of interacting with
+ithe computer.
+i
+iI chose the Z80 microprocessor - the cult-classic 8-bit CPU that powered CP/M,
+ithe real historical operating system that OS/M draws many parallels to.
+i
+i---------------------
+iBuilding the emulator
+i---------------------
+i
+iFor the emulator, I quickly began to implement the Z80's ISA in C with little
+idirection. Eventually, I decided to go for a modular design, and the block
+idevice system quickly materialised in my head. Most of the architecture's
+idefining features are implemented in the source file '/src/bdev.c', which
+iimplements the block device system.
+i
+hAn earlier project of mine that I wrote a 6502 emulator for. This project is	/beauconstrictor/ozpex-128	github.com	443
+hwhere most of the Ozpex Micro's philosophy originated.	/beauconstrictor/ozpex-128	github.com	443
+i
+i$ ozm --help
+iozm (Ozpex Micro Emulator) v0.1.0
+iCopyright (c) 2026 Beau Constrictor
+iLicense GPLv2: GNU GPL version 2 <https://gnu.org/licenses/gpl.html>.
+iThis is free software: you are free to change and redistribute it.
+iThere is NO WARRANTY, to the extent permitted by law.
+i
+iWritten by Beau Constrictor.
+i
+iThis emulator was my first foray into proper command-line option parsing in C,
+iso I was intrigued to learn about 'getopt', the standard iterator-based way of
+iimplementing options.
+i
+iThe emulator is still not even remotely finished, and only supports about 15% of
+ithe Z80's instructions, but in practice this covers 95% of the instructions that
+iyou actually use.
+i

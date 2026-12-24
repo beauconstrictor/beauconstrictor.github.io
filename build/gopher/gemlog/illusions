@@ -1,0 +1,189 @@
+i============================
+iSUBLEQ & Turing-completeness
+i============================
+i
+iIn my last post, I talked about the consequences of abstraction, particularly in
+ireference to Ozpex S6 assembly language. However, in this post, I want to talk
+iabout a different problem plaguing the machine: code size.
+i
+iThis problem is not unique to the Ozpex S6, but its rather 'unconventional'
+iinstruction set exemplifies it considerably. This stems from the S6's single
+iinstruction: SUBLEQ, which is forced to implement enough behaviour to compose
+iinto all the instructions you might need. It takes 3 16-bit operands, already
+imaking it larger than most of the primitive operations on traditional
+iprocessors.
+i
+iOn the surface, SUBLEQ might still seem reasonable. Take the 'inc' operation. On
+imost processors, this instruction only consumes a single byte. This includes the
+iZ80 (which I will be using as a reference throughout). INC is actually one of
+ithe simplest instructions to implement in SUBLEQ, taking only a single 6 byte
+iinstruction. You might then make the reasonable conclusion that code size on the
+iS6 is around 6x larger than on a Z80. However, this fantasy is immediately
+ishattered when we look at another one of the Z80's 1-byte instructions:
+i
+ild (hl),a
+i
+iS6ASM's equivalent operation from the standard library is called 'st x y', and
+iit consumes a respectable 210 bytes. This means the S6's rather generous (for
+i1980) 32K ROM can hold no less than 1,560 indirect store operations. This is
+iabsurd, to be frank, and quite unbelievable if you don't know how it works - so
+ilet's find out.
+i
+i------------------------------
+iThe illusion of an instruction
+i------------------------------
+i
+iThe 'st' operation is an abbreviation of 'indirect store'. This hints at its
+ifunctionality: it takes the value in the address X and stores it, not in the
+iaddress Y, but in the address that the address Y points to. Effectively, the two
+ibytes starting at address Y are read, and are then used to decide the actual
+iaddress to write to. This is an essential operation for almost every program,
+ibecause it allows addresses to change at runtime, opening the door to stacks,
+ifunction calls, strings and much more.
+i
+iNotice that I have been careful to use the word 'operation' when referring to
+i'st' thus far; this is not accidental. Recall that the S6 only has a single
+ifundamental instruction, which the processor just blindly repeats step-by-step,
+iin a loop, forever - and somehow, complex programs can emerge. In reality, no
+ione actually carefully orchestrates the potentially thousands of SUBLEQs needed
+ito create these programs. Instead, we use macros (which are simply building
+iblocks made from multiple SUBLEQs), allowing us to create the illusion of more
+iuseful instructions, and making our code easier to reason about. We can then
+ibuild more macros on top of them, and concentrate on only a single layer,
+imassively reducing the cognitive load of actually developing for S6. This is
+iabstraction, and it is an essential ingredient of all the technology we see
+iaround us today.
+i
+iHowever, abstraction has a fundamental flaw, inherent in its very nature: it
+ihides the real machinery behind convenient names, and makes it easy to forget
+ihow complex each one really is. The indirect store is an excellent example of
+ithis problem, because it is only, on the surface, built from 6 other macros, so
+iyou would be forgiven for thinking it simple. It's only when you peel away these
+ilayers, these illusions, that you can see how absurd the problem really is.
+i
+iSo why is 'st' so obtuse? To understand, we first need to look at SUBLEQ itself.
+iAs I mentioned earlier, SUBLEQ takes three memory addresses as operands, and
+itakes these steps:
+i
+i1. Read the contents at address A,
+i2. subtract that from the contents at address B, and write back to B.
+i3. Then, if the result was less than or equal to zero (when interpreted with
+itwo's complement), jump to C.
+i
+iIt's conceptually very simple, but the problem is that you need to do all of
+ithese actions, whether you like it or not. Take for instance, addition. To add,
+iyou have to subtract a memory address from itself, to make it zero. Then, you
+isubtract the value you want to add from that address, to make it negative. Then,
+iyou subtract that negative version from the address that you want to add to,
+ilike this:
+i
+i; Addition:
+i; - Here, we use z as a temporary intermediate location
+i; - We want to add x to y.
+i       subleq z z next
+inext:  subleq x z next2
+inext2: subleq z y done
+idone:
+i
+iNotice that we never really want to make a branch here, and yet every operation
+iis required to have a branch target - you're forced to just set it to the next
+iinstruction. This wastes two bytes, and, given that our little addition routine
+iuses three SUBLEQs, it actually wastes six. This problem applies to almost every
+iinstruction in one way or another: we either don't want the arithmetic, or we
+idon't want the branch; something always gets wasted.
+i
+iIf you can believe it, this isn't even the worst of our worries. No, there is
+isomething much more sinister hiding inside SUBLEQ. To find it, we need to think
+iback to our 'st' instruction from earlier, which reads a memory address, and
+iuses what it finds as another memory address, to write to. This operation is
+ifundamentally at odds with SUBLEQ itself, and there is no way to get around that
+i- no magic sequence of instructions that will do what we want. To solve this, we
+ineed an entirely new programming pattern.
+i
+i-------------------
+iSelf-modifying code
+i-------------------
+i
+iBefore I explain how we solve this problem, I first want to explain why we even
+ineed to, because it isn't immediately obvious why this double lookup is actually
+iuseful. Take the 'Hello, world!' program. This is _the_ program that has been
+iused for decades to demonstrate languages, and start learning, so if we can't do
+ithis, what _can_ we do? Well luckily, we can! This is how:
+i
+iout #'H'
+iout #'e'
+iout #'l'
+iout #'l'
+iout #'o'
+i...
+i
+iCan you see the problem? There are actually two here. The first is, again, code
+isize. Each 'out' instruction expands to 18 bytes, meaning that program that
+iprints just the first word of our message occupies 90 bytes, not even including
+ithe surrounding code that is necessary to make this work. It doesn't stop there,
+ibecause this requires us to know beforehand what we want print, which is rarely
+ithe case in real software. Real software usually outputs the result of some
+icalculation, which is itself the result of whatever the user inputs, meaning we
+icannot possibly know in advance what exactly our program will return.
+i
+iWhat we need is to be able to, give a string of text somewhere in memory, loop
+iover it and print each character, one by one. However, this presents an issue:
+iwe don't know the addresses of any of these characters in advance to actually
+iprint them, so what addresses do we give to our SUBLEQ instructions?
+i
+iAs it turns out, our only option is to create our own SUBLEQ instructions as the
+icode runs. That way, they can easily depend on what happens at runtime. This is
+ipossible because, while our main program code is unchangeable once it is loaded
+iinto the S6, there is nothing stopping us from creating more code in RAM
+iwhenever we want, and simply jumping to it (as long as we remember to jump
+iback). The problem with this is that each SUBLEQ instruction is 6 bytes long,
+iand you usually need at least two, so that you can ensure you return to your
+icalling code.This means you will need, at minimum 12 memory moves for a
+iself-modifying macro. To make matters worse, the 'st' instruction that we've
+ibeen deconstructing actually requires three, as well as some surrounding code.
+iThree SUBLEQs to write means we need 18 memory moves. Given that a memory move
+iis itself 24 bytes, this results in an absolutely ludicrous 288 bytes. Luckily,
+isome of those SUBLEQ operands do not change, which means we can intialise them
+ionce at program startup, and not include them in the size. However, once we
+iinclude the surrounding SUBLEQs to handle setting up our data and jumping to the
+igenerated code, we still end up with 210 bytes. Unfortunately, this is simply
+ithe nature of SUBLEQ, and, as our operations get increasingly complex, it seems
+iour byte counter grows exponentionally. If you were to implement a stack
+ioperation like push using just 4 of these 'st' macros, we would be looking at
+iover a kilobyte per push - suddenly, our 32K ROM is starting to look very cozy.
+i
+i...................
+iTuring-completeness
+i...................
+i
+iThis brings me on, quite unexpectedly, to the theory of computation itself. What
+iexactly makes a computer capable of computing _anything_ is quite hard to
+ipinpoint. We call this property Turing-completeness, and it isn't actually true
+iof anything in the real world. This is because, being an abstract mathematical
+iconcept, Turing-completeness requires a computer to have 'unbounded' memory,
+iwhich is obviously impossible without unbounded space, something we
+iunfortunately don't have. This is, however, silly, because our computers can
+iobviously calculate everything we really want them to, so how do we acknowledge
+ithat? The answer is that we coax our definition slightly, making limited memory
+iacceptable. Under these assumptions, our Ozpex S6 is actually Turing-complete,
+imeaning we can compute anything we want!
+i
+iThe problem is, of course, code size (as usual, it seems). We have established
+ithus far that we can't actually fit very much code in our computer at all.
+iUnfortunately, this means we can't _really_ calculate anything. However, all is
+inot lost: we can still calculate an awful lot, meaning our efforts to optimise
+iand design this computer until now have not been entirely to waste.
+i
+iFurthermore, the S6 itself isn't fundamentally incapable of having more ROM,
+iwith some small modifications. In particular, we can use a technique called
+i'banking', where a specific address in memory actually switches out which ROM
+iarea of a much larger ROM chip is available. We could, for example, write a 0x05
+iinto that address, and suddenly our program is replaced with something
+icompletely different (such as the next section of something larger). When this
+iis carefully orchestrated, it is possible to contain much, much larger programs.
+i
+iSo there we have it: why programming in SUBLEQ is so hard, how we can make it
+ieasier, and how that leads us to comical instructions that take up hundreds (or
+ipotentially thousands) of bytes to express what a conventional computer could
+iunderstand directly, in just one.
+i

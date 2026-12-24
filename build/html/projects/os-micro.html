@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OS/Micro</title>
+
+    <style>
+        header {
+            background-color: #252422;
+        }
+
+        .header-content a {
+            color: #a89984;
+            font-family: sans-serif;
+        }
+
+        body {
+            background-color: #282724;
+            color: #e9cd96;
+        }
+
+        article pre {
+            scrollbar-color: #a89984;
+            color: #f3cc62;
+        }
+
+        article p, article pre, article a, article li {
+            margin-left: 20px;
+        }
+
+        article a {
+            text-decoration: none;
+            color: #fff7e6;
+            font-weight: 600;
+        }
+
+        article a:visited {
+            font-weight: 200;
+        }
+
+        article a::before, article li::before {
+            content: "> ";
+            display: block;
+            height: 0;
+            position: relative;
+            right: 2ch;
+            font-weight: 900;
+        }
+
+        article a::before {
+            content: "> ";
+            color: #458588;
+        }
+
+        article li::before {
+            content: "* ";
+            color: #f3cc62;
+        }
+
+        article li {
+            list-style: none;
+        }
+
+        article a:visited {
+            color: #b16286;
+        }
+
+        h1,h2,h3 {
+          color: #fff7e6;
+        }
+
+        :root {
+            font-size: 15px;
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+        }
+
+        ::selection {
+            background: #d65d0e;
+            color: #282828;
+        }
+
+        article {
+            max-width: 70ch;
+            padding: 30px;
+
+            margin: auto;
+
+            font-family: monospace;
+
+            padding-top: 60px;
+            padding-bottom: 200px;
+        }
+
+        article p,
+        article li {
+            line-height: 1.7rem;
+            font-size: 1.1rem;
+        }
+
+        article ul {
+            padding: 7px;
+        }
+
+        article h1 {
+            font-size: 2rem;
+            padding-bottom: 10px;
+        }
+
+        article h2 {
+            font-size: 1.7rem;
+        }
+
+        article pre {
+            font-size: 0.9rem;
+            padding: 20px 0;
+            overflow-x: auto;
+        }
+
+        article a {
+            display: block;
+            cursor: pointer;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+
+        header {
+            width: 100%;
+            height: 80px;
+        }
+
+        .header-content {
+            height: 40px;
+            line-height: 40px;
+            position: relative;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            max-width: 70ch;
+        }
+
+        .icon {
+            display: inline;
+            image-rendering: crisp-edges;
+        }
+
+        .header-content a {
+            font-size: 1.6rem;
+            text-transform: uppercase;
+            text-decoration: none;
+            float: right;
+        }
+
+        body.js-disabled .header-content a {
+            text-align: center;
+            float: inherit;
+            width: 100%;
+            display: block;
+        }
+
+        @media screen and (max-width: 90ch) {
+            .header-content {
+                max-width: calc(70ch - 250px);
+            }
+        }
+
+        small {
+          opacity: 0.3;
+          position: relative;
+          top: 100px;
+        }
+    </style>
+</head>
+
+<body class="js-disabled">
+    <header>
+        <div class="header-content">
+            <a href="/me">beauconstrictor</a>
+        </div>
+    </header>
+
+    <article>
+        <h1>OS/Micro</h1><p>S/Micro is an exokernel-style DOS for the Ozpex Micro computer architecture.</p><pre>                          _______
+                         | ___  o|
+                         |[_-_]_ |
+      ______________     |[_____]|
+     |.------------.|    |[_____]|
+     || OS/M       ||    |[====o]|
+     || $_         ||    |[_.--_]|
+     ||            ||    |[_____]|
+     ||            ||    |      :|
+     ||____________||    |      :|
+ .==.|""  ......    |.==.|      :|
+ |::| '-.________.-' |::||      :|
+ |''|  (__________)-.|''||______:|
+ `""`_.............._\""`______
+    /:::::::::::'':::\`;'-.-.  `\
+   /::=========.:.-::"\ \ \--\   \
+   \`""""""""""""""""`/  \ \__)   \
+jgs `""""""""""""""""`    '========'
+</pre><p>OS/Micro has a unique architecture that heavily leans on the extensibility and discoverability of the Ozpex Micro itself. This allows the concept of drivers and standard system calls to be completely omitted, in favour of programs simply statically linking all the runtime support they will need.</p><p>Because of this, the OS will not run on any old computer, but Ozpex Micro-compatible computers specifically. This is a computer architecture that I created, inspired by the IBM PC de-facto standard, and the CP/M operating system. Where the Ozpex Micro stands out is in its simplicity, making development a breeze despite being forced to do so in Z80 assembly.</p><div><a href="https://github.com/beauconstrictor/os-micro">Check out the Github repository for this project if you want to try it out.</a></div><div><a href="/~beauconstrictor/git/os-micro.git">OS/M's git repository, if you want to try it out</a></div><h2>Inspiration</h2><p>I started OS/M (and the entirety of the Ozpex Micro) after discovering the Forth programming language. I liked the idea of writing a JIT compiler for it, but wasn't sure how to approach this in C, my usual language. Instead, I began to rationalise the completely unhinged idea of designing an entirely new computer architecture, bootloader, operating system and filesystem from scratch all to host the language.</p><h2>Stand-out features</h2><ul><li>DX - OS/M is a refreshingly easy system to target, without complex APIs or legacy mess.</li><li>Custom filesystem - OS/M uses a custom designed flat filesystem known as FS/128 that fits perfectly on Ozpex Micro disks and is incredibly simple and fast.</li><li>Simplicity - A single person can easily understand the entire OS stack, making OS/M a great learning tool if you want to read open source code.</li></ul><h2>On the term 'exokernel'</h2><p>OS/M is implemented as an 'exokernel', a kernel that minimises hardware abstraction, as the Ozpex Micro's device model usually includes all the abstraction necessary for portable programs. This keeps the implementation simple and makes it easy to cross-compile programs for the OS without special tooling (as there is no executable format, per-se) as long as the required libraries are present.</p><div><a href="https://en.wikipedia.org/wiki/Exokernel">Exokernels on Wikipedia</a></div><h2>Implementation</h2><p>The operating system is split into 3 main components:</p><ul><li>The bootloader: the first program started at boot-time, executes a special file called kernel.sys</li><li>The standard libraries - statically linked in every executable, including the shell, these libraries implement I/O, the filesystem, and device control.</li><li>The shell - an executable like any other, except loaded at a special address so it can exist alongside another program. Stored in the hidden file '_k'.</li><li>Forth - a JIT compiler of a modified version of the FORTH language that allows you to develop software on-device in the included text editor.</li></ul><p>Each of these components builds on the last to finally create a usable system.</p>
+
+        <center>
+          <small>Last modified at 20:50 on 21 June 2026</small>
+        </center>
+    </article>
+
+    <script>
+        const darkColours = [
+            "#fb4934",
+            "#b8bb26",
+            "#fabd2f",
+            "#83a598",
+            "#d3869b",
+            "#8ec07c",
+            "#d65d0e",
+        ];
+        const darkBg = "#252422";
+
+        const size = 40;
+        const cells = 5;
+
+        function hashString(str) {
+            let hash = 2166136261;
+            for (let i = 0; i < str.length; i++) {
+                hash ^= str.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+            return hash >>> 0;
+        }
+
+        function mulberry32(a) {
+            return function () {
+                a |= 0;
+                a = a + 0x6D2B79F5 | 0;
+                let t = Math.imul(a ^ a >>> 15, 1 | a);
+                t ^= t + Math.imul(t ^ t >>> 7, 61 | t);
+                return ((t ^ t >>> 14) >>> 0) / 4294967296;
+            };
+        }
+
+        function createIdenticon(bg, colours, seed) {
+            const seedHash = hashString(seed);
+            const rand = mulberry32(seedHash);
+
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, size, size);
+
+            const cellSize = size / cells;
+            const half = Math.ceil(cells / 2);
+
+            const columnColors = Array.from({ length: half }, () =>
+                colours[Math.floor(rand() * colours.length)]
+            );
+
+            for (let y = 0; y < cells; y++) {
+                for (let x = 0; x < half; x++) {
+                    if (rand() > 0.5) {
+                        const mirrorX = cells - x - 1;
+
+                        ctx.fillStyle = columnColors[x];
+
+                        ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                        ctx.fillRect(mirrorX * cellSize, y * cellSize, cellSize, cellSize);
+                    }
+                }
+            }
+
+            return canvas;
+        }
+
+        function setFavicon(canvas) {
+            const faviconURL = canvas.toDataURL('image/png');
+
+            let link = document.querySelector("link[rel~='icon']");
+            if (!link) {
+                link = document.createElement('link');
+                link.rel = 'icon';
+                document.head.appendChild(link);
+            }
+
+            link.href = faviconURL;
+        }
+
+        function drawIdenticon(bg, colours) {
+            const existingIdenticon = document.querySelector(".icon");
+            if (existingIdenticon) {
+                existingIdenticon.remove();
+            }
+
+            const hostnameFull = `${location.hostname}:${location.port}`;
+            const identicon = createIdenticon(bg, colours, hostnameFull);
+            identicon.classList.add("icon");
+            const iconContainer = document.querySelector(".header-content");
+            document.body.classList.remove("js-disabled");
+            iconContainer.insertAdjacentElement("afterbegin", identicon);
+
+            setFavicon(identicon);
+        }
+
+        drawIdenticon(darkBg, darkColours);
+
+        const header = document.querySelector("header");
+        header.addEventListener("click", () => location.href = "/me");
+        header.style.cursor = "pointer";
+    </script>
+</body>
+
+</html>
