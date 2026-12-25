@@ -12,6 +12,7 @@ VARS = [
     "-d", "NAME", "beauconstrictor",
     "-d", "EMAIL", "me@beauconstrictor.com",
     "-d", "ROOT", "/me",
+    "-d", "UID", "77",
 ]
 
 HOSTNAME = "tilde.team"

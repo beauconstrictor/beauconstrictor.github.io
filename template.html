@@ -275,14 +275,13 @@
             link.href = faviconURL;
         }
 
-        function drawIdenticon(bg, colours) {
+        function drawIdenticon(bg, colours, uid) {
             const existingIdenticon = document.querySelector(".icon");
             if (existingIdenticon) {
                 existingIdenticon.remove();
             }
 
-            const hostnameFull = `${location.hostname}:${location.port}`;
-            const identicon = createIdenticon(bg, colours, hostnameFull);
+            const identicon = createIdenticon(bg, colours, uid);
             identicon.classList.add("icon");
             const iconContainer = document.querySelector(".header-content");
             document.body.classList.remove("js-disabled");
@@ -291,7 +290,15 @@
             setFavicon(identicon);
         }
 
-        drawIdenticon(darkBg, darkColours);
+        let i = `$(UID)`;
+
+        // window.addEventListener("click", () => {
+        //   console.log(i);
+        //   drawIdenticon(darkBg, darkColours, i.toString());
+        //   i++;
+        // });
+
+        drawIdenticon(darkBg, darkColours, i.toString());
 
         const header = document.querySelector("header");
         header.addEventListener("click", () => location.href = "$(ROOT)");
