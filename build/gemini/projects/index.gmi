@@ -4,7 +4,7 @@ Here, you can find a complete list of my various projects.
 
 ## Repositories
 
-=> https://beauconstrictor.github.io/cvmc CVMC - A complete compiler for a custom low-level programming language.
+=> https://cvmc.beauconstrictor.com CVMC - A complete compiler for a custom low-level programming language.
 => https://github.com/beauconstrictor/ozpex-s6 Ozpex S6 - A computer architecture, and a journey through abstraction.
 => https://github.com/beauconstrictor/csrpc CSRPC - A C/Shell synchronous RPC utility.
 => https://github.com/beauconstrictor/dotfiles Dotfiles - My personal dotfiles.
