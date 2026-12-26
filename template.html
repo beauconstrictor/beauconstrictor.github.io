@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 
-<head>
+  <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>$(TITLE)</title>
+    <title>$(TITLE) @ $(GLOBAL_TITLE)</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
 
     <style>
         header {
@@ -36,8 +38,9 @@
             font-weight: 600;
         }
 
-        article a:visited {
-            font-weight: 200;
+        article a:visited, article a.known-visited {
+            color: #ded7c9;
+            font-weight: 100;
         }
 
         article a::before, article li::before {
@@ -61,10 +64,6 @@
 
         article li {
             list-style: none;
-        }
-
-        article a:visited {
-            color: #b16286;
         }
 
         h1,h2,h3 {
@@ -130,6 +129,11 @@
             margin-bottom: 10px;
         }
 
+        article code {
+            color: #f3cc62;
+            font-size: 0.9em;
+        }
+
         header {
             width: 100%;
             height: 80px;
@@ -175,10 +179,59 @@
           position: relative;
           top: 100px;
         }
-    </style>
-</head>
 
-<body class="js-disabled">
+        pre[data-caption="cvm"] {
+          padding: 20px;
+          border-radius: 4px;
+        }
+
+        .hljs {
+            color: #ebdbb2;
+            background: #282828;
+        }
+
+        .hljs-keyword {
+            color: #fb4934;
+        }
+
+        .hljs-built_in,
+        .hljs-title.function {
+            color: #fabd2f;
+        }
+
+        .hljs-type {
+            color: #83a598;
+        }
+
+        .hljs-constant,
+        .hljs-literal {
+            color: #d3869b;
+        }
+
+        .hljs-comment {
+            color: #928374;
+            font-style: italic;
+        }
+
+        .hljs-string {
+            color: #b8bb26;
+        }
+
+        .hljs-char.escape {
+            color: #fe8019;
+        }
+
+        .hljs-number {
+            color: #d3869b;
+        }
+
+        .hljs-invalid {
+            color: #fb4934;
+        }
+    </style>
+  </head>
+
+  <body class="js-disabled">
     <header>
         <div class="header-content">
             <a href="$(ROOT)">$(NAME)</a>
@@ -275,13 +328,14 @@
             link.href = faviconURL;
         }
 
-        function drawIdenticon(bg, colours, uid) {
+        function drawIdenticon(bg, colours) {
             const existingIdenticon = document.querySelector(".icon");
             if (existingIdenticon) {
                 existingIdenticon.remove();
             }
 
-            const identicon = createIdenticon(bg, colours, uid);
+            const hostnameFull = `${location.hostname}:${location.port}`;
+            const identicon = createIdenticon(bg, colours, hostnameFull);
             identicon.classList.add("icon");
             const iconContainer = document.querySelector(".header-content");
             document.body.classList.remove("js-disabled");
@@ -290,20 +344,101 @@
             setFavicon(identicon);
         }
 
-        let i = `$(UID)`;
-
-        // window.addEventListener("click", () => {
-        //   console.log(i);
-        //   drawIdenticon(darkBg, darkColours, i.toString());
-        //   i++;
-        // });
-
-        drawIdenticon(darkBg, darkColours, i.toString());
+        drawIdenticon(darkBg, darkColours);
 
         const header = document.querySelector("header");
         header.addEventListener("click", () => location.href = "$(ROOT)");
         header.style.cursor = "pointer";
+
+
+        const groups = {
+            cvm_loop: `while do-while forever range times stop`,
+            cvm_if: `if unless if-else try catch raise reraise ignore`,
+            cvm_keyword: `width size len var const enum extend struct type static import require include as get put load store at set unset do doc break abort assert exception exceptions.nameof drop-exception raised exception-was exception-name push-frame drop-frame push-local ref-local bind call icall`,
+            cvm_builtin: `neg abs sgn set-sgn add sub inc dec mul div-mod div mod udiv-mod udiv umod pow sqrt nroot memset bit.shl bit.shr bit.not bit.wise bit.and bit.nand bit.or bit.nor bit.xor gt lt ge le eq ne ucmp min max clamp norm not and nand or nor xor dup drop swap over rot nip tuck alloc io.putc io.puti io.putu io.puts io.putl io.putb io.putf io.gets io.getc io.geti io.getf str.len str.end str.cpy str.cmp is.digit is.lower is.upper is.alpha is.alnum is.space heap.alloc heap.free time.ticks time.begin time.check rand.seed rand.next rand.state float.neg float.mul float.div float.add float.sub float.put float.repr float.from-int`,
+            cvm_type: `byte char bool i8 u8 word int uint i16 u16 ptr func str exceptions locals size-t float`,
+            cvm_enum: `exceptions.success exceptions.div-zero exceptions.root-neg exceptions.pow-neg exceptions.not-implemented exceptions.no-mem exceptions.invalid-float locals.sentinel locals.alloc locals.stop`,
+            cvm_std_module: `float heap time rand bit str io is`,
+            cvm_constant: `float.pi float.e`,
+            cvm_bool: `true false`,
+            cvm_null: `nil`,
+          };
+
+          function tokenMode(scope, words) {
+            const alternatives = words
+              .trim()
+              .split(/\s+/)
+              .sort((a, b) => b.length - a.length)
+              .map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+              .join("|");
+
+            return {
+              scope,
+              match: new RegExp(`(?<![\\w.-])(?:${alternatives})(?![\\w.-])`),
+            };
+          }
+
+          hljs.registerLanguage("cvm", (hljs) => ({
+            contains: [
+              hljs.COMMENT("--", "$"),
+              { scope: "comment", begin: /</, end: />/ },
+              {
+                scope: "string",
+                begin: /"/,
+                end: /"/,
+                contains: [{ scope: "char.escape", match: /\\./ }],
+              },
+              {
+                scope: "string",
+                begin: /'/,
+                end: /'/,
+                contains: [{ scope: "char.escape", match: /\\./ }],
+              },
+              { scope: "number", match: /\b-?\d+(?:\.\d+)?\b/ },
+              { scope: "title.function", match: /(?<=\{:)[a-zA-Z0-9_.-]+/ },
+              { scope: "invalid", match: /__[a-zA-Z0-9_-]*/ },
+              tokenMode("keyword", groups.cvm_loop),
+              tokenMode("keyword", groups.cvm_if),
+              tokenMode("keyword", groups.cvm_keyword),
+              tokenMode("built_in", groups.cvm_builtin),
+              tokenMode("type", groups.cvm_type),
+              tokenMode("type", groups.cvm_std_module),
+              tokenMode("constant", groups.cvm_enum),
+              tokenMode("constant", groups.cvm_constant),
+              tokenMode("literal", groups.cvm_bool),
+              tokenMode("constant", groups.cvm_null),
+            ],
+          }));
+
+          document
+            .querySelectorAll('pre[data-caption="cvm"]')
+            .forEach((pre) => {
+              pre.classList.add("language-cvm");
+              hljs.highlightElement(pre);
+            });
+
+
+          // we track visited links manually so that we can change
+          // the font weight.
+          
+          const key = "visitedLinks";
+          const visited = new Set(JSON.parse(localStorage.getItem(key)
+            || "[]"));
+
+          document.querySelectorAll("article a[href]").forEach((link) => {
+            const url = link.href;
+
+            if (visited.has(url)) {
+              link.classList.add("known-visited");
+            }
+
+            link.addEventListener("click", () => {
+              visited.add(url);
+              localStorage.setItem(key, JSON.stringify([...visited]));
+              link.classList.add("visited");
+            });
+          });
     </script>
-</body>
+  </body>
 
 </html>

@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 
-<head>
+  <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quadraserve</title>
+    <title>Quadraserve @ $(GLOBAL_TITLE)</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
 
     <style>
         header {
@@ -36,8 +38,9 @@
             font-weight: 600;
         }
 
-        article a:visited {
-            font-weight: 200;
+        article a:visited, article a.known-visited {
+            color: #ded7c9;
+            font-weight: 100;
         }
 
         article a::before, article li::before {
@@ -61,10 +64,6 @@
 
         article li {
             list-style: none;
-        }
-
-        article a:visited {
-            color: #b16286;
         }
 
         h1,h2,h3 {
@@ -130,6 +129,11 @@
             margin-bottom: 10px;
         }
 
+        article code {
+            color: #f3cc62;
+            font-size: 0.9em;
+        }
+
         header {
             width: 100%;
             height: 80px;
@@ -175,10 +179,59 @@
           position: relative;
           top: 100px;
         }
-    </style>
-</head>
 
-<body class="js-disabled">
+        pre[data-caption="cvm"] {
+          padding: 20px;
+          border-radius: 4px;
+        }
+
+        .hljs {
+            color: #ebdbb2;
+            background: #282828;
+        }
+
+        .hljs-keyword {
+            color: #fb4934;
+        }
+
+        .hljs-built_in,
+        .hljs-title.function {
+            color: #fabd2f;
+        }
+
+        .hljs-type {
+            color: #83a598;
+        }
+
+        .hljs-constant,
+        .hljs-literal {
+            color: #d3869b;
+        }
+
+        .hljs-comment {
+            color: #928374;
+            font-style: italic;
+        }
+
+        .hljs-string {
+            color: #b8bb26;
+        }
+
+        .hljs-char.escape {
+            color: #fe8019;
+        }
+
+        .hljs-number {
+            color: #d3869b;
+        }
+
+        .hljs-invalid {
+            color: #fb4934;
+        }
+    </style>
+  </head>
+
+  <body class="js-disabled">
     <header>
         <div class="header-content">
             <a href="/me">beauconstrictor</a>
@@ -186,12 +239,12 @@
     </header>
 
     <article>
-        <h1>Quadraserve</h1><p>Quadraserve is a small server that implements 4 different protocols and serves your pages over them simultaneously.</p><pre>             _                                      _
-        ~0  (_|  . - ' - . _ . - ' - . _ . - ' - . |_)  O
+        <h1>Quadraserve</h1><p>Quadraserve is a small server that implements 4 different protocols and serves your pages over them simultaneously.</p><pre data-caption="">             _                                      _
+        ~0  (_|  . - &#x27; - . _ . - &#x27; - . _ . - &#x27; - . |_)  O
        |(_~|^~~|                                  |~~^|~_)|
-       TT/_ T"T                                    T"T _\HH
+       TT/_ T&quot;T                                    T&quot;T _\HH
 jgs^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-</pre><p>Quadraserve supports:</p><ul><li>HTTP(S) - The classic and by far most common protocol</li><li>Gemini  - A modern, aggressively minimalist alt-web protocol</li><li>Gopher  - An old competitor of HTTP from back in the day</li><li>Finger  - Because Quadraserve sounded better than Triserve</li></ul><div><a href="https://portal.mozz.us/gemini/geminiprotocol.net">The Gemini protocol</a></div><div><a href="https://portal.mozz.us/gopher/gopher.floodgap.com">The Gopher protocol</a></div><p>Quadraserve is primarily a static web server that serves files from a directory, much like Python's 'http.server'. However, you do have access to more interactive functionality, available from all 4 protocols (a major challenge in it's own right - I'm looking at you, Finger) through a system akin to CGI.</p><div><a href="/~beauconstrictor/git/quadraserve">Quadraserve's git repository if you want to try it out</a></div><h2>Modules</h2><p>Quadraserve's interactivity comes from a system of 'modules', which behave like API endpoints that send and receive strings of text (both optional). Pages can have buttons and forms of sorts in the form of links to modules, which are automatically recognised and prompt the user for input before calling the endpoint and displaying the result. If you're familiar with CGI scripts, modules aren't too different.</p><div><a href="https://en.wikipedia.org/wiki/Common_Gateway_Interface">CGI on Wikipedia</a></div><p>Modules can be used for a variety of simple systems, all in-keeping with the small-web feel of Quadraserve. Some examples:</p><ul><li>A contact form</li><li>A comment system</li><li>A text adventure game!</li><li>etc.</li></ul><h2>Implementation</h2><p>Quadraserve is implemented in Nim, a fast, compiled language with Python-like syntax. Nim is my go-to language for more complex software or programs involving networking (networking in C is a huge headache).</p><div><a href="https://nim-lang.org">The Nim programming language</a></div><p>Each protocol handler compiles down to a separate binary which are all statically linked to the common core, 'content.nim', which implements routing and modules.</p><p>Gemini is the most first-class protocol, as pages are written in Gemtext, the protocol's markup language. The module system also naturally translate to Gemini's special response codes that request the client for user input.</p><p>For other protocols, the Gemtext source is translated on-the-fly to the protocol's most appropriate format and then the response is sent. For Gopher and Finger, the source is more-or-less downgraded to plaintext. For HTTP, the source is converted to HTML and inserted into a page template, which you can design yourself. A template is also provided that resembles the page you're on right now!</p>
+</pre><p>Quadraserve supports:</p><ul><li>HTTP(S) - The classic and by far most common protocol</li><li>Gemini  - A modern, aggressively minimalist alt-web protocol</li><li>Gopher  - An old competitor of HTTP from back in the day</li><li>Finger  - Because Quadraserve sounded better than Triserve</li></ul><div><a href="https://portal.mozz.us/gemini/geminiprotocol.net">The Gemini protocol</a></div><div><a href="https://portal.mozz.us/gopher/gopher.floodgap.com">The Gopher protocol</a></div><p>Quadraserve is primarily a static web server that serves files from a directory, much like Python&#x27;s &#x27;http.server&#x27;. However, you do have access to more interactive functionality, available from all 4 protocols (a major challenge in it&#x27;s own right - I&#x27;m looking at you, Finger) through a system akin to CGI.</p><div><a href="/~beauconstrictor/git/quadraserve">Quadraserve&#x27;s git repository if you want to try it out</a></div><h2>Modules</h2><p>Quadraserve&#x27;s interactivity comes from a system of &#x27;modules&#x27;, which behave like API endpoints that send and receive strings of text (both optional). Pages can have buttons and forms of sorts in the form of links to modules, which are automatically recognised and prompt the user for input before calling the endpoint and displaying the result. If you&#x27;re familiar with CGI scripts, modules aren&#x27;t too different.</p><div><a href="https://en.wikipedia.org/wiki/Common_Gateway_Interface">CGI on Wikipedia</a></div><p>Modules can be used for a variety of simple systems, all in-keeping with the small-web feel of Quadraserve. Some examples:</p><ul><li>A contact form</li><li>A comment system</li><li>A text adventure game!</li><li>etc.</li></ul><h2>Implementation</h2><p>Quadraserve is implemented in Nim, a fast, compiled language with Python-like syntax. Nim is my go-to language for more complex software or programs involving networking (networking in C is a huge headache).</p><div><a href="https://nim-lang.org">The Nim programming language</a></div><p>Each protocol handler compiles down to a separate binary which are all statically linked to the common core, &#x27;content.nim&#x27;, which implements routing and modules.</p><p>Gemini is the most first-class protocol, as pages are written in Gemtext, the protocol&#x27;s markup language. The module system also naturally translate to Gemini&#x27;s special response codes that request the client for user input.</p><p>For other protocols, the Gemtext source is translated on-the-fly to the protocol&#x27;s most appropriate format and then the response is sent. For Gopher and Finger, the source is more-or-less downgraded to plaintext. For HTTP, the source is converted to HTML and inserted into a page template, which you can design yourself. A template is also provided that resembles the page you&#x27;re on right now!</p>
 
         <center>
           <small>Last modified at 19:01 on 24 December 2026</small>
@@ -280,13 +333,14 @@ jgs^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
             link.href = faviconURL;
         }
 
-        function drawIdenticon(bg, colours, uid) {
+        function drawIdenticon(bg, colours) {
             const existingIdenticon = document.querySelector(".icon");
             if (existingIdenticon) {
                 existingIdenticon.remove();
             }
 
-            const identicon = createIdenticon(bg, colours, uid);
+            const hostnameFull = `${location.hostname}:${location.port}`;
+            const identicon = createIdenticon(bg, colours, hostnameFull);
             identicon.classList.add("icon");
             const iconContainer = document.querySelector(".header-content");
             document.body.classList.remove("js-disabled");
@@ -295,20 +349,101 @@ jgs^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
             setFavicon(identicon);
         }
 
-        let i = `77`;
-
-        // window.addEventListener("click", () => {
-        //   console.log(i);
-        //   drawIdenticon(darkBg, darkColours, i.toString());
-        //   i++;
-        // });
-
-        drawIdenticon(darkBg, darkColours, i.toString());
+        drawIdenticon(darkBg, darkColours);
 
         const header = document.querySelector("header");
         header.addEventListener("click", () => location.href = "/me");
         header.style.cursor = "pointer";
+
+
+        const groups = {
+            cvm_loop: `while do-while forever range times stop`,
+            cvm_if: `if unless if-else try catch raise reraise ignore`,
+            cvm_keyword: `width size len var const enum extend struct type static import require include as get put load store at set unset do doc break abort assert exception exceptions.nameof drop-exception raised exception-was exception-name push-frame drop-frame push-local ref-local bind call icall`,
+            cvm_builtin: `neg abs sgn set-sgn add sub inc dec mul div-mod div mod udiv-mod udiv umod pow sqrt nroot memset bit.shl bit.shr bit.not bit.wise bit.and bit.nand bit.or bit.nor bit.xor gt lt ge le eq ne ucmp min max clamp norm not and nand or nor xor dup drop swap over rot nip tuck alloc io.putc io.puti io.putu io.puts io.putl io.putb io.putf io.gets io.getc io.geti io.getf str.len str.end str.cpy str.cmp is.digit is.lower is.upper is.alpha is.alnum is.space heap.alloc heap.free time.ticks time.begin time.check rand.seed rand.next rand.state float.neg float.mul float.div float.add float.sub float.put float.repr float.from-int`,
+            cvm_type: `byte char bool i8 u8 word int uint i16 u16 ptr func str exceptions locals size-t float`,
+            cvm_enum: `exceptions.success exceptions.div-zero exceptions.root-neg exceptions.pow-neg exceptions.not-implemented exceptions.no-mem exceptions.invalid-float locals.sentinel locals.alloc locals.stop`,
+            cvm_std_module: `float heap time rand bit str io is`,
+            cvm_constant: `float.pi float.e`,
+            cvm_bool: `true false`,
+            cvm_null: `nil`,
+          };
+
+          function tokenMode(scope, words) {
+            const alternatives = words
+              .trim()
+              .split(/\s+/)
+              .sort((a, b) => b.length - a.length)
+              .map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+              .join("|");
+
+            return {
+              scope,
+              match: new RegExp(`(?<![\\w.-])(?:${alternatives})(?![\\w.-])`),
+            };
+          }
+
+          hljs.registerLanguage("cvm", (hljs) => ({
+            contains: [
+              hljs.COMMENT("--", "$"),
+              { scope: "comment", begin: /</, end: />/ },
+              {
+                scope: "string",
+                begin: /"/,
+                end: /"/,
+                contains: [{ scope: "char.escape", match: /\\./ }],
+              },
+              {
+                scope: "string",
+                begin: /'/,
+                end: /'/,
+                contains: [{ scope: "char.escape", match: /\\./ }],
+              },
+              { scope: "number", match: /\b-?\d+(?:\.\d+)?\b/ },
+              { scope: "title.function", match: /(?<=\{:)[a-zA-Z0-9_.-]+/ },
+              { scope: "invalid", match: /__[a-zA-Z0-9_-]*/ },
+              tokenMode("keyword", groups.cvm_loop),
+              tokenMode("keyword", groups.cvm_if),
+              tokenMode("keyword", groups.cvm_keyword),
+              tokenMode("built_in", groups.cvm_builtin),
+              tokenMode("type", groups.cvm_type),
+              tokenMode("type", groups.cvm_std_module),
+              tokenMode("constant", groups.cvm_enum),
+              tokenMode("constant", groups.cvm_constant),
+              tokenMode("literal", groups.cvm_bool),
+              tokenMode("constant", groups.cvm_null),
+            ],
+          }));
+
+          document
+            .querySelectorAll('pre[data-caption="cvm"]')
+            .forEach((pre) => {
+              pre.classList.add("language-cvm");
+              hljs.highlightElement(pre);
+            });
+
+
+          // we track visited links manually so that we can change
+          // the font weight.
+          
+          const key = "visitedLinks";
+          const visited = new Set(JSON.parse(localStorage.getItem(key)
+            || "[]"));
+
+          document.querySelectorAll("article a[href]").forEach((link) => {
+            const url = link.href;
+
+            if (visited.has(url)) {
+              link.classList.add("known-visited");
+            }
+
+            link.addEventListener("click", () => {
+              visited.add(url);
+              localStorage.setItem(key, JSON.stringify([...visited]));
+              link.classList.add("visited");
+            });
+          });
     </script>
-</body>
+  </body>
 
 </html>

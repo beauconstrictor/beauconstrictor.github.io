@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 
-<head>
+  <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ozpex S6 & S6ASM - A journey through abstraction</title>
+    <title>Ozpex S6 &amp; S6ASM - A journey through abstraction @ $(GLOBAL_TITLE)</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
 
     <style>
         header {
@@ -36,8 +38,9 @@
             font-weight: 600;
         }
 
-        article a:visited {
-            font-weight: 200;
+        article a:visited, article a.known-visited {
+            color: #ded7c9;
+            font-weight: 100;
         }
 
         article a::before, article li::before {
@@ -61,10 +64,6 @@
 
         article li {
             list-style: none;
-        }
-
-        article a:visited {
-            color: #b16286;
         }
 
         h1,h2,h3 {
@@ -130,6 +129,11 @@
             margin-bottom: 10px;
         }
 
+        article code {
+            color: #f3cc62;
+            font-size: 0.9em;
+        }
+
         header {
             width: 100%;
             height: 80px;
@@ -175,10 +179,59 @@
           position: relative;
           top: 100px;
         }
-    </style>
-</head>
 
-<body class="js-disabled">
+        pre[data-caption="cvm"] {
+          padding: 20px;
+          border-radius: 4px;
+        }
+
+        .hljs {
+            color: #ebdbb2;
+            background: #282828;
+        }
+
+        .hljs-keyword {
+            color: #fb4934;
+        }
+
+        .hljs-built_in,
+        .hljs-title.function {
+            color: #fabd2f;
+        }
+
+        .hljs-type {
+            color: #83a598;
+        }
+
+        .hljs-constant,
+        .hljs-literal {
+            color: #d3869b;
+        }
+
+        .hljs-comment {
+            color: #928374;
+            font-style: italic;
+        }
+
+        .hljs-string {
+            color: #b8bb26;
+        }
+
+        .hljs-char.escape {
+            color: #fe8019;
+        }
+
+        .hljs-number {
+            color: #d3869b;
+        }
+
+        .hljs-invalid {
+            color: #fb4934;
+        }
+    </style>
+  </head>
+
+  <body class="js-disabled">
     <header>
         <div class="header-content">
             <a href="/me">beauconstrictor</a>
@@ -186,11 +239,11 @@
     </header>
 
     <article>
-        <h1>Ozpex S6 & S6ASM - A journey through abstraction</h1><p>> Reader beware, this page is a departure from my usual project-page style.</p><p>The Ozpex S6 is a fictional, extremely barebones 8-bit computer architecture designed to be as simple to implement in hardware as possible, by eschewing all sense of positive developer experience.</p><p>At its core is the 'SUBLEQ A B C' instruction, which does these 3 things:</p><p>1. Read the contents at address A,</p><p>2. subtract that from the contents at address B, and write back to B.</p><p>3. Then, if the result was less than or equal to zero (when interpreted with two's complement), jump to C.</p><p>That's it! From this, though, you get Turing-completeness, so you can do just as much as you can do on any other 8-bit machine (memory and clock speed notwithstanding).</p><h2>The fundamental flaw</h2><p>One of the foundational ideas of building a computer based on subleq is that, while your CPU gets considerably simpler, its complexity has to move somewhere, and that somewhere is usually the software that runs on it.</p><p>A good example is the potential branch inherent in every SUBLEQ. In reality, most of the instructions in a conventional assembly program _aren't_ branches, and the only way to _not_ branch with subleq is to set your branch target to the next instruction. Take a minute to think about how ridiculous that is, next to CPUs with relative jumps to make the branches that they _do_ have to take as small as possible. Hence, the S6 is prone to a problem that I call 'death by labels', wherein any and all assembly programs that you create drown in a labels, since you need one after almost every subleq, to convince the processor to just run your instructions sequentially, as it should.</p><h2>Salvation?</h2><p>Alas, you don't really have to write S6 code like this. My S6 assembler, s6asm, leans heavily on a concept called _macros_. This is where lines that resemble ordinary machine instructions are actually _expanded_ during assembly into a larger series of instructions (or, potentially, more macros, which are themselves expanded into instructions). The obvious downside of this is that S6 programs are already rather large (recall that every instruction takes up 6 bytes), and hiding complexity like this compounds that problem, causing code size to balloon. The assembler's INC macro, for instance (conceptually one of the simplest possible instructions) occupies a whopping 24 bytes of program space!</p><div><a href="https://github.com/beauconstrictor/s6asm">s6asm, the assembler for the Ozpex S6.</a></div><p>Nevertheless, the S6 assembly language is an undeniable improvement in developer experience, which I believe should come first in a hobby project of this sort.</p><h2>The salvation is neither free nor perfect</h2><p>There is, however, another hiccup on our road to disguising SUBLEQ as a conventional assembly language. Take, for instance, the 'inc' instruction from before, which adds 1 to the value in a memory address. To be able to add or subtract anything from a variable with subleq, you need to store that thing in memory. This means you can't just write 'ADD 1 X', because '1', as a constant, doesn't really exist. As written, this would add whatever is in memory address 0x0001 to X, which could be anything (including X itself). The intuitive solution to this problem is to place the number one in ROM somewhere, with a label pointing to it. To do this in our assembly language:</p><pre>one: .byte 1
-</pre><p>The obvious downside is that this brings us back to our original problem of label fatigue. To remedy this, S6 assembly language introduces a new concept, _immediate values_, where constants get translated during assembly to addresses containing those constants. Evidently, the only way to solve subleq's problems is with an ever-growing collection of inherently flawed abstractions. Immediate values look elegant on the surface: they can be used anywhere normal memory addresses can (because that's really all they are) and address the problem perfectly. The downside is that using them requires including a 256-byte table of values at the end of your program - yet more 'bloat' in the name of DX.</p><p>The immediate system is opt-in in my assembler, and you enable it with an include directive. With that include in your program, the assembler automatically generates a table of labels and bytes, like the one above, but with all 256 possible byte values during preprocessing. Not only that, but each byte value gets many, many aliases to account different amounts of zero-padding, different numeral bases, and even character constants. If you do use immediates, though, you might want refrain from inspecting the assembler after macro-expansion - this is because all those aliases cause the size of the source to explode to almost 2000 lines, for even the simplest of programs. Luckily, labels take up 0 bytes, as they are just human readable names for what already exists, so the table collapses back down to 256 bytes in the final binary - a much more manageable problem.</p><p>For some examples of immediates, as well as the rest of S6 assembly's syntax, refer to my assembler's README (the link is above).</p><h2>C is an attractor for abstraction</h2><p>In theory, you could continue to push this abstraction further, presumably eventually landing on a C compiler.</p><div><a href="https://github.com/christianad11/subleq">As it turns out, someone has done exactly that.</a></div><p>However, I stopped there. I didn't want this project to become an exercise in abstraction or language design, and I certainly didn't want to completely lose sight of the very quirk that makes this language interesting: it's limitation. When you can program your SUBLEQ emulator in C, why even compile it to SUBLEQ - why not just run that C program directly on your computer?</p>
+        <h1>Ozpex S6 &amp; S6ASM - A journey through abstraction</h1><p>&gt; Reader beware, this page is a departure from my usual project-page style.</p><p>The Ozpex S6 is a fictional, extremely barebones 8-bit computer architecture designed to be as simple to implement in hardware as possible, by eschewing all sense of positive developer experience.</p><p>At its core is the <code>SUBLEQ A B C</code> instruction, which does these 3 things:</p><p>1. Read the contents at address A,</p><p>2. subtract that from the contents at address B, and write back to B.</p><p>3. Then, if the result was less than or equal to zero (when interpreted with two&#x27;s complement), jump to C.</p><p>That&#x27;s it! From this, though, you get Turing-completeness, so you can do just as much as you can do on any other 8-bit machine (memory and clock speed notwithstanding).</p><h2>The fundamental flaw</h2><p>One of the foundational ideas of building a computer based on subleq is that, while your CPU gets considerably simpler, its complexity has to move somewhere, and that somewhere is usually the software that runs on it.</p><p>A good example is the potential branch inherent in every SUBLEQ. In reality, most of the instructions in a conventional assembly program <i>aren&#x27;t</i> branches, and the only way to <i>not</i> branch with subleq is to set your branch target to the next instruction. Take a minute to think about how ridiculous that is, next to CPUs with relative jumps to make the branches that they <i>do</i> have to take as small as possible. Hence, the S6 is prone to a problem that I call <i>death by labels</i>, wherein any and all assembly programs that you create drown in a labels, since you need one after almost every subleq, to convince the processor to just run your instructions sequentially, as it should.</p><h2>Salvation?</h2><p>Alas, you don&#x27;t really have to write S6 code like this. My S6 assembler, s6asm, leans heavily on a concept called <i>macros</i>. This is where lines that resemble ordinary machine instructions are actually <i>expanded</i> during assembly into a larger series of instructions (or, potentially, more macros, which are themselves expanded into instructions). The obvious downside of this is that S6 programs are already rather large (recall that every instruction takes up 6 bytes), and hiding complexity like this compounds that problem, causing code size to balloon. The assembler&#x27;s INC macro, for instance (conceptually one of the simplest possible instructions) occupies a whopping 24 bytes of program space!</p><div><a href="https://github.com/beauconstrictor/s6asm">s6asm, the assembler for the Ozpex S6.</a></div><p>Nevertheless, the S6 assembly language is an undeniable improvement in developer experience, which I believe should come first in a hobby project of this sort.</p><h2>The salvation is neither free nor perfect</h2><p>There is, however, another hiccup on our road to disguising SUBLEQ as a conventional assembly language. Take, for instance, the <code>inc</code> instruction from before, which adds 1 to the value in a memory address. To be able to add or subtract anything from a variable with subleq, you need to store that thing in memory. This means you can&#x27;t just write <code>ADD 1 X</code>, because <code>1</code>, as a constant, doesn&#x27;t really exist. As written, this would add whatever is in memory address 0x0001 to X, which could be anything (including X itself). The intuitive solution to this problem is to place the number one in ROM somewhere, with a label pointing to it. To do this in our assembly language:</p><pre data-caption="">one: .byte 1
+</pre><p>The obvious downside is that this brings us back to our original problem of label fatigue. To remedy this, S6 assembly language introduces a new concept, <i>immediate values</i>, where constants get translated during assembly to addresses containing those constants. Evidently, the only way to solve subleq&#x27;s problems is with an ever-growing collection of inherently flawed abstractions. Immediate values look elegant on the surface: they can be used anywhere normal memory addresses can (because that&#x27;s really all they are) and address the problem perfectly. The downside is that using them requires including a 256-byte table of values at the end of your program - yet more &#x27;bloat&#x27; in the name of DX.</p><p>The immediate system is opt-in in my assembler, and you enable it with an include directive. With that include in your program, the assembler automatically generates a table of labels and bytes, like the one above, but with all 256 possible byte values during preprocessing. Not only that, but each byte value gets many, many aliases to account different amounts of zero-padding, different numeral bases, and even character constants. If you do use immediates, though, you might want refrain from inspecting the assembler after macro-expansion - this is because all those aliases cause the size of the source to explode to almost 2000 lines, for even the simplest of programs. Luckily, labels take up 0 bytes, as they are just human readable names for what already exists, so the table collapses back down to 256 bytes in the final binary - a much more manageable problem.</p><p>For some examples of immediates, as well as the rest of S6 assembly&#x27;s syntax, refer to my assembler&#x27;s README (the link is above).</p><h2>C is an attractor for abstraction</h2><p>In theory, you could continue to push this abstraction further, presumably eventually landing on a C compiler.</p><div><a href="https://github.com/christianad11/subleq">As it turns out, someone has done exactly that.</a></div><p>However, I stopped there. I didn&#x27;t want this project to become an exercise in abstraction or language design, and I certainly didn&#x27;t want to completely lose sight of the very quirk that makes this language interesting: it&#x27;s limitation. When you can program your SUBLEQ emulator in C, why even compile it to SUBLEQ - why not just run that C program directly on your computer?</p>
 
         <center>
-          <small>Last modified at 21:42 on 29 October 2026</small>
+          <small>Last modified at 23:03 on 26 December 2026</small>
         </center>
     </article>
 
@@ -276,13 +329,14 @@
             link.href = faviconURL;
         }
 
-        function drawIdenticon(bg, colours, uid) {
+        function drawIdenticon(bg, colours) {
             const existingIdenticon = document.querySelector(".icon");
             if (existingIdenticon) {
                 existingIdenticon.remove();
             }
 
-            const identicon = createIdenticon(bg, colours, uid);
+            const hostnameFull = `${location.hostname}:${location.port}`;
+            const identicon = createIdenticon(bg, colours, hostnameFull);
             identicon.classList.add("icon");
             const iconContainer = document.querySelector(".header-content");
             document.body.classList.remove("js-disabled");
@@ -291,20 +345,101 @@
             setFavicon(identicon);
         }
 
-        let i = `77`;
-
-        // window.addEventListener("click", () => {
-        //   console.log(i);
-        //   drawIdenticon(darkBg, darkColours, i.toString());
-        //   i++;
-        // });
-
-        drawIdenticon(darkBg, darkColours, i.toString());
+        drawIdenticon(darkBg, darkColours);
 
         const header = document.querySelector("header");
         header.addEventListener("click", () => location.href = "/me");
         header.style.cursor = "pointer";
+
+
+        const groups = {
+            cvm_loop: `while do-while forever range times stop`,
+            cvm_if: `if unless if-else try catch raise reraise ignore`,
+            cvm_keyword: `width size len var const enum extend struct type static import require include as get put load store at set unset do doc break abort assert exception exceptions.nameof drop-exception raised exception-was exception-name push-frame drop-frame push-local ref-local bind call icall`,
+            cvm_builtin: `neg abs sgn set-sgn add sub inc dec mul div-mod div mod udiv-mod udiv umod pow sqrt nroot memset bit.shl bit.shr bit.not bit.wise bit.and bit.nand bit.or bit.nor bit.xor gt lt ge le eq ne ucmp min max clamp norm not and nand or nor xor dup drop swap over rot nip tuck alloc io.putc io.puti io.putu io.puts io.putl io.putb io.putf io.gets io.getc io.geti io.getf str.len str.end str.cpy str.cmp is.digit is.lower is.upper is.alpha is.alnum is.space heap.alloc heap.free time.ticks time.begin time.check rand.seed rand.next rand.state float.neg float.mul float.div float.add float.sub float.put float.repr float.from-int`,
+            cvm_type: `byte char bool i8 u8 word int uint i16 u16 ptr func str exceptions locals size-t float`,
+            cvm_enum: `exceptions.success exceptions.div-zero exceptions.root-neg exceptions.pow-neg exceptions.not-implemented exceptions.no-mem exceptions.invalid-float locals.sentinel locals.alloc locals.stop`,
+            cvm_std_module: `float heap time rand bit str io is`,
+            cvm_constant: `float.pi float.e`,
+            cvm_bool: `true false`,
+            cvm_null: `nil`,
+          };
+
+          function tokenMode(scope, words) {
+            const alternatives = words
+              .trim()
+              .split(/\s+/)
+              .sort((a, b) => b.length - a.length)
+              .map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+              .join("|");
+
+            return {
+              scope,
+              match: new RegExp(`(?<![\\w.-])(?:${alternatives})(?![\\w.-])`),
+            };
+          }
+
+          hljs.registerLanguage("cvm", (hljs) => ({
+            contains: [
+              hljs.COMMENT("--", "$"),
+              { scope: "comment", begin: /</, end: />/ },
+              {
+                scope: "string",
+                begin: /"/,
+                end: /"/,
+                contains: [{ scope: "char.escape", match: /\\./ }],
+              },
+              {
+                scope: "string",
+                begin: /'/,
+                end: /'/,
+                contains: [{ scope: "char.escape", match: /\\./ }],
+              },
+              { scope: "number", match: /\b-?\d+(?:\.\d+)?\b/ },
+              { scope: "title.function", match: /(?<=\{:)[a-zA-Z0-9_.-]+/ },
+              { scope: "invalid", match: /__[a-zA-Z0-9_-]*/ },
+              tokenMode("keyword", groups.cvm_loop),
+              tokenMode("keyword", groups.cvm_if),
+              tokenMode("keyword", groups.cvm_keyword),
+              tokenMode("built_in", groups.cvm_builtin),
+              tokenMode("type", groups.cvm_type),
+              tokenMode("type", groups.cvm_std_module),
+              tokenMode("constant", groups.cvm_enum),
+              tokenMode("constant", groups.cvm_constant),
+              tokenMode("literal", groups.cvm_bool),
+              tokenMode("constant", groups.cvm_null),
+            ],
+          }));
+
+          document
+            .querySelectorAll('pre[data-caption="cvm"]')
+            .forEach((pre) => {
+              pre.classList.add("language-cvm");
+              hljs.highlightElement(pre);
+            });
+
+
+          // we track visited links manually so that we can change
+          // the font weight.
+          
+          const key = "visitedLinks";
+          const visited = new Set(JSON.parse(localStorage.getItem(key)
+            || "[]"));
+
+          document.querySelectorAll("article a[href]").forEach((link) => {
+            const url = link.href;
+
+            if (visited.has(url)) {
+              link.classList.add("known-visited");
+            }
+
+            link.addEventListener("click", () => {
+              visited.add(url);
+              localStorage.setItem(key, JSON.stringify([...visited]));
+              link.classList.add("visited");
+            });
+          });
     </script>
-</body>
+  </body>
 
 </html>

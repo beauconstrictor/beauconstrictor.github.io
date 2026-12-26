@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 
-<head>
+  <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BeauConstrictor's Place</title>
+    <title>BeauConstrictor&#x27;s Place @ $(GLOBAL_TITLE)</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
 
     <style>
         header {
@@ -36,8 +38,9 @@
             font-weight: 600;
         }
 
-        article a:visited {
-            font-weight: 200;
+        article a:visited, article a.known-visited {
+            color: #ded7c9;
+            font-weight: 100;
         }
 
         article a::before, article li::before {
@@ -61,10 +64,6 @@
 
         article li {
             list-style: none;
-        }
-
-        article a:visited {
-            color: #b16286;
         }
 
         h1,h2,h3 {
@@ -130,6 +129,11 @@
             margin-bottom: 10px;
         }
 
+        article code {
+            color: #f3cc62;
+            font-size: 0.9em;
+        }
+
         header {
             width: 100%;
             height: 80px;
@@ -175,10 +179,59 @@
           position: relative;
           top: 100px;
         }
-    </style>
-</head>
 
-<body class="js-disabled">
+        pre[data-caption="cvm"] {
+          padding: 20px;
+          border-radius: 4px;
+        }
+
+        .hljs {
+            color: #ebdbb2;
+            background: #282828;
+        }
+
+        .hljs-keyword {
+            color: #fb4934;
+        }
+
+        .hljs-built_in,
+        .hljs-title.function {
+            color: #fabd2f;
+        }
+
+        .hljs-type {
+            color: #83a598;
+        }
+
+        .hljs-constant,
+        .hljs-literal {
+            color: #d3869b;
+        }
+
+        .hljs-comment {
+            color: #928374;
+            font-style: italic;
+        }
+
+        .hljs-string {
+            color: #b8bb26;
+        }
+
+        .hljs-char.escape {
+            color: #fe8019;
+        }
+
+        .hljs-number {
+            color: #d3869b;
+        }
+
+        .hljs-invalid {
+            color: #fb4934;
+        }
+    </style>
+  </head>
+
+  <body class="js-disabled">
     <header>
         <div class="header-content">
             <a href="/me">beauconstrictor</a>
@@ -186,22 +239,22 @@
     </header>
 
     <article>
-        <h1>BeauConstrictor's Place</h1><p>Hello! I'm Beau.</p><pre>  ~         ~~          __
+        <h1>BeauConstrictor&#x27;s Place</h1><p>Hello! I&#x27;m Beau.</p><pre data-caption="">  ~         ~~          __
        _T      .,,.    ~--~ ^^
  ^^   // \                    ~
       ][O]    ^^      ,-~ ~
-   /''-I_I         _II____
-__/_  /   \ ______/ ''   /'\_,__
-  | II--'''' \,--:--..,_/,.-{ },
-; '/__\,.--';|   |[] .-.| O{ _ }
-:' |  | []  -|   ''--:.;[,.'\,/
-'  |[]|,.--'' '',   ''-,.    |
-  ..    ..-''    ;       ''. '
+   /&#x27;&#x27;-I_I         _II____
+__/_  /   \ ______/ &#x27;&#x27;   /&#x27;\_,__
+  | II--&#x27;&#x27;&#x27;&#x27; \,--:--..,_/,.-{ },
+; &#x27;/__\,.--&#x27;;|   |[] .-.| O{ _ }
+:&#x27; |  | []  -|   &#x27;&#x27;--:.;[,.&#x27;\,/
+&#x27;  |[]|,.--&#x27;&#x27; &#x27;&#x27;,   &#x27;&#x27;-,.    |
+  ..    ..-&#x27;&#x27;    ;       &#x27;&#x27;. &#x27;
 
-</pre><p>I'm a low-level systems developer and retro enthusiast. I saw computers from the '70s, '80s and '90s as much more 'fun', so I spend much of my development time trying to create systems that expose you to the deeper layers of your software stack - early software did this out of necessity, but mine mainly do it for the joy of seeing how the pieces fit together.</p><p>I'm not a frontend developer, so this website isn't some flashy design project, but you can reach these pages from 4 different internet protocols, all of which I have implemented, from scratch, in Nim. See my project 'Quadraserve' if you're curious.</p><h2>My projects</h2><p>These are some of the larger projects that I have worked on recently. You can find more on my Github profile.</p><div><a href="https://cvmc.beauconstrictor.com">CVMC - A complete compiler for a custom low-level programming language called CVM.</a></div><div><a href="projects/ozpex-s6.html">Ozpex S6 - A computer architecture, and a journey through abstraction.</a></div><div><a href="projects/os-micro.html">OS/Micro - A full operating system stack and for the Ozpex Micro.</a></div><div><a href="projects/madlad.html">Madlad - A modular text editor for Unix.</a></div><div><a href="projects/quadraserve.html">Quadraserve - A 4-protocol web server that supports CGI-like scripts.</a></div><div><a href="projects/index.html">And more...</a></div><h2>My gemlog</h2><div><a href="gemlog/index.html">I occasionally write things here, if you're interested.</a></div><h2>About me</h2><p>I am a self-taught software developer, and have been in the space for 6 years. I got started as most do, by learning Python. I still use Python often, for it's ease of development and maintenance, in the time I've spent learning Python, I have become increasingly curious about the layers _underneath_ the code.</p><p>This has since led me down the rabbit-hole of learning C and Assembly (albeit for the 6502 and Z80 architectures), which has undoubtedly improved my understanding of the workings of CPUs - but a functioning machine is more than just a CPU. </p><p>So I created my 'Ozpex' family of projects, where I designed and implemented an emulator, for an entirely custom computer architecture, and have written a BIOS, bootloader, kernel and  filesystem scratch, all in assembly, to run on that system.</p><p>Then, my Ozpex S6 took things further. It is a radical simplification of my previous architectures designed to be simple enough to implement in hardware, on breadboards, using a custom CPU. Simplicitly is never free however, and reducing the complexity in hardware inevitably increased the complexity of the software stack. This led me to build a custom macro assembler, hex monitor, VM eventually a full general-purpose programming language in C, called CVM.</p><h2>Contact me</h2><div><a href="mailto:beau@beauconstrictor.com">By email: beau@beauconstrictor.com</a></div>
+</pre><p>I&#x27;m a low-level systems developer and retro enthusiast. I see computers from the &#x27;70s, &#x27;80s and &#x27;90s as much more &#x27;fun&#x27;, so I spend much of my development time trying to create systems that expose you to the deeper layers of your software stack - early software did this out of necessity, but mine mainly do it for the joy of seeing how the pieces fit together.</p><p>I&#x27;m not a frontend developer, so this website isn&#x27;t some flashy design project, but you can reach these pages from 4 different internet protocols, all of which I have implemented, from scratch, in Nim. See my project &#x27;Quadraserve&#x27; if you&#x27;re curious.</p><h2>My projects</h2><p>These are some of the larger projects that I have worked on recently. You can find more on my GitHub profile.</p><div><a href="https://cvmc.beauconstrictor.com">CVMC - A complete compiler for a custom low-level programming language called CVM.</a></div><div><a href="projects/ozpex-s6.html">Ozpex S6 - A computer architecture, and a journey through abstraction.</a></div><div><a href="projects/os-micro.html">OS/Micro - A full operating system stack and for the Ozpex Micro.</a></div><div><a href="projects/madlad.html">Madlad - A modular text editor for Unix.</a></div><div><a href="projects/quadraserve.html">Quadraserve - A 4-protocol web server that supports CGI-like scripts.</a></div><div><a href="projects/index.html">And more...</a></div><h2>My gemlog</h2><div><a href="gemlog/index.html">I occasionally write things here, if you&#x27;re interested.</a></div><h2>About me</h2><p>I am a self-taught software developer, and have been in the space for 7 years. Initially, I started out building web apps in Python &amp; JavSscript, but struggled to stay invested in any of my projects. At some point, I decided on a whim to learn C, and subsequently fell down the seemingly bottomless rabbit hole of assembly, retrocomputing, the smallweb and homecooked software stacks that comprises most of my development work today.</p><p>In particular, I develop the CVM programming language and its compiler, CVMC. Originally targeting my custom computer, the Ozpex S6, it has since expanded in scope to be a general-purpose language for bootstrapping homebrew computers.</p><h2>Contact me</h2><div><a href="mailto:beau@beauconstrictor.com">By email: beau@beauconstrictor.com</a></div>
 
         <center>
-          <small>Last modified at 18:22 on 25 December 2026</small>
+          <small>Last modified at 20:07 on 25 December 2026</small>
         </center>
     </article>
 
@@ -287,13 +340,14 @@ __/_  /   \ ______/ ''   /'\_,__
             link.href = faviconURL;
         }
 
-        function drawIdenticon(bg, colours, uid) {
+        function drawIdenticon(bg, colours) {
             const existingIdenticon = document.querySelector(".icon");
             if (existingIdenticon) {
                 existingIdenticon.remove();
             }
 
-            const identicon = createIdenticon(bg, colours, uid);
+            const hostnameFull = `${location.hostname}:${location.port}`;
+            const identicon = createIdenticon(bg, colours, hostnameFull);
             identicon.classList.add("icon");
             const iconContainer = document.querySelector(".header-content");
             document.body.classList.remove("js-disabled");
@@ -302,20 +356,101 @@ __/_  /   \ ______/ ''   /'\_,__
             setFavicon(identicon);
         }
 
-        let i = `77`;
-
-        // window.addEventListener("click", () => {
-        //   console.log(i);
-        //   drawIdenticon(darkBg, darkColours, i.toString());
-        //   i++;
-        // });
-
-        drawIdenticon(darkBg, darkColours, i.toString());
+        drawIdenticon(darkBg, darkColours);
 
         const header = document.querySelector("header");
         header.addEventListener("click", () => location.href = "/me");
         header.style.cursor = "pointer";
+
+
+        const groups = {
+            cvm_loop: `while do-while forever range times stop`,
+            cvm_if: `if unless if-else try catch raise reraise ignore`,
+            cvm_keyword: `width size len var const enum extend struct type static import require include as get put load store at set unset do doc break abort assert exception exceptions.nameof drop-exception raised exception-was exception-name push-frame drop-frame push-local ref-local bind call icall`,
+            cvm_builtin: `neg abs sgn set-sgn add sub inc dec mul div-mod div mod udiv-mod udiv umod pow sqrt nroot memset bit.shl bit.shr bit.not bit.wise bit.and bit.nand bit.or bit.nor bit.xor gt lt ge le eq ne ucmp min max clamp norm not and nand or nor xor dup drop swap over rot nip tuck alloc io.putc io.puti io.putu io.puts io.putl io.putb io.putf io.gets io.getc io.geti io.getf str.len str.end str.cpy str.cmp is.digit is.lower is.upper is.alpha is.alnum is.space heap.alloc heap.free time.ticks time.begin time.check rand.seed rand.next rand.state float.neg float.mul float.div float.add float.sub float.put float.repr float.from-int`,
+            cvm_type: `byte char bool i8 u8 word int uint i16 u16 ptr func str exceptions locals size-t float`,
+            cvm_enum: `exceptions.success exceptions.div-zero exceptions.root-neg exceptions.pow-neg exceptions.not-implemented exceptions.no-mem exceptions.invalid-float locals.sentinel locals.alloc locals.stop`,
+            cvm_std_module: `float heap time rand bit str io is`,
+            cvm_constant: `float.pi float.e`,
+            cvm_bool: `true false`,
+            cvm_null: `nil`,
+          };
+
+          function tokenMode(scope, words) {
+            const alternatives = words
+              .trim()
+              .split(/\s+/)
+              .sort((a, b) => b.length - a.length)
+              .map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+              .join("|");
+
+            return {
+              scope,
+              match: new RegExp(`(?<![\\w.-])(?:${alternatives})(?![\\w.-])`),
+            };
+          }
+
+          hljs.registerLanguage("cvm", (hljs) => ({
+            contains: [
+              hljs.COMMENT("--", "$"),
+              { scope: "comment", begin: /</, end: />/ },
+              {
+                scope: "string",
+                begin: /"/,
+                end: /"/,
+                contains: [{ scope: "char.escape", match: /\\./ }],
+              },
+              {
+                scope: "string",
+                begin: /'/,
+                end: /'/,
+                contains: [{ scope: "char.escape", match: /\\./ }],
+              },
+              { scope: "number", match: /\b-?\d+(?:\.\d+)?\b/ },
+              { scope: "title.function", match: /(?<=\{:)[a-zA-Z0-9_.-]+/ },
+              { scope: "invalid", match: /__[a-zA-Z0-9_-]*/ },
+              tokenMode("keyword", groups.cvm_loop),
+              tokenMode("keyword", groups.cvm_if),
+              tokenMode("keyword", groups.cvm_keyword),
+              tokenMode("built_in", groups.cvm_builtin),
+              tokenMode("type", groups.cvm_type),
+              tokenMode("type", groups.cvm_std_module),
+              tokenMode("constant", groups.cvm_enum),
+              tokenMode("constant", groups.cvm_constant),
+              tokenMode("literal", groups.cvm_bool),
+              tokenMode("constant", groups.cvm_null),
+            ],
+          }));
+
+          document
+            .querySelectorAll('pre[data-caption="cvm"]')
+            .forEach((pre) => {
+              pre.classList.add("language-cvm");
+              hljs.highlightElement(pre);
+            });
+
+
+          // we track visited links manually so that we can change
+          // the font weight.
+          
+          const key = "visitedLinks";
+          const visited = new Set(JSON.parse(localStorage.getItem(key)
+            || "[]"));
+
+          document.querySelectorAll("article a[href]").forEach((link) => {
+            const url = link.href;
+
+            if (visited.has(url)) {
+              link.classList.add("known-visited");
+            }
+
+            link.addEventListener("click", () => {
+              visited.add(url);
+              localStorage.setItem(key, JSON.stringify([...visited]));
+              link.classList.add("visited");
+            });
+          });
     </script>
-</body>
+  </body>
 
 </html>

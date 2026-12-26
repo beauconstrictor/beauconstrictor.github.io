@@ -4,7 +4,7 @@
 
 The Ozpex S6 is a fictional, extremely barebones 8-bit computer architecture designed to be as simple to implement in hardware as possible, by eschewing all sense of positive developer experience.
 
-At its core is the 'SUBLEQ A B C' instruction, which does these 3 things:
+At its core is the `SUBLEQ A B C` instruction, which does these 3 things:
 
 1. Read the contents at address A,
 2. subtract that from the contents at address B, and write back to B.
@@ -16,7 +16,7 @@ That's it! From this, though, you get Turing-completeness, so you can do just as
 
 One of the foundational ideas of building a computer based on subleq is that, while your CPU gets considerably simpler, its complexity has to move somewhere, and that somewhere is usually the software that runs on it.
 
-A good example is the potential branch inherent in every SUBLEQ. In reality, most of the instructions in a conventional assembly program _aren't_ branches, and the only way to _not_ branch with subleq is to set your branch target to the next instruction. Take a minute to think about how ridiculous that is, next to CPUs with relative jumps to make the branches that they _do_ have to take as small as possible. Hence, the S6 is prone to a problem that I call 'death by labels', wherein any and all assembly programs that you create drown in a labels, since you need one after almost every subleq, to convince the processor to just run your instructions sequentially, as it should.
+A good example is the potential branch inherent in every SUBLEQ. In reality, most of the instructions in a conventional assembly program _aren't_ branches, and the only way to _not_ branch with subleq is to set your branch target to the next instruction. Take a minute to think about how ridiculous that is, next to CPUs with relative jumps to make the branches that they _do_ have to take as small as possible. Hence, the S6 is prone to a problem that I call _death by labels_, wherein any and all assembly programs that you create drown in a labels, since you need one after almost every subleq, to convince the processor to just run your instructions sequentially, as it should.
 
 ## Salvation?
 
@@ -28,7 +28,7 @@ Nevertheless, the S6 assembly language is an undeniable improvement in developer
 
 ## The salvation is neither free nor perfect
 
-There is, however, another hiccup on our road to disguising SUBLEQ as a conventional assembly language. Take, for instance, the 'inc' instruction from before, which adds 1 to the value in a memory address. To be able to add or subtract anything from a variable with subleq, you need to store that thing in memory. This means you can't just write 'ADD 1 X', because '1', as a constant, doesn't really exist. As written, this would add whatever is in memory address 0x0001 to X, which could be anything (including X itself). The intuitive solution to this problem is to place the number one in ROM somewhere, with a label pointing to it. To do this in our assembly language:
+There is, however, another hiccup on our road to disguising SUBLEQ as a conventional assembly language. Take, for instance, the `inc` instruction from before, which adds 1 to the value in a memory address. To be able to add or subtract anything from a variable with subleq, you need to store that thing in memory. This means you can't just write `ADD 1 X`, because `1`, as a constant, doesn't really exist. As written, this would add whatever is in memory address 0x0001 to X, which could be anything (including X itself). The intuitive solution to this problem is to place the number one in ROM somewhere, with a label pointing to it. To do this in our assembly language:
 
 ```
 one: .byte 1
