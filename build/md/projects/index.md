@@ -4,7 +4,7 @@ Here, you can find a complete list of my various projects.
 
 ## Repositories
 
-* [Jalec - A complete compiler for a custom low-level programming language.](https://jalec.beauconstrictor.com)
+* [Jalec - A complete compiler for a custom low-level programming language.](https://beauconstrictor.com/jalec)
 * [Ozpex S6 - A computer architecture, and a journey through abstraction.](https://github.com/beauconstrictor/ozpex-s6)
 * [CSRPC - A C/Shell synchronous RPC utility.](https://github.com/beauconstrictor/csrpc)
 * [Dotfiles - My personal dotfiles.](https://github.com/beauconstrictor/dotfiles)
