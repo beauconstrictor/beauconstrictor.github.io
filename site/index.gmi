@@ -30,6 +30,8 @@ These are some of the larger projects that I have worked on recently. You can fi
 => projects/os-micro.gmi OS/Micro - A full operating system stack and for the Ozpex Micro.
 => projects/madlad.gmi Madlad - A modular text editor for Unix.
 => projects/quadraserve.gmi Quadraserve - A 4-protocol web server that supports CGI-like scripts.
+=> /Slither Shall we play a game? - A single-player slither-io demake.
+
 => projects/index.gmi And more...
 
 ## My gemlog
