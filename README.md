@@ -1,1 +1,1 @@
-site/index.gmi
+build/md/index.md

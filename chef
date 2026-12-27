@@ -248,6 +248,37 @@ def format_gopher(source: str, args: argparse.Namespace) -> str:
 
     return "\n".join(output) + "\n"
 
+def format_md(source: str, args: argparse.Namespace) -> str:
+    output: list[str] = []
+
+    preformatted = False
+
+    for l in source.split("\n"):
+        if l.startswith("```"):
+            output.append(l)
+            preformatted = not preformatted
+            continue
+        if preformatted:
+            output.append(l)
+            continue
+        
+        elif l.startswith("=> "):
+            parts = l[3:].split(" ")
+            if len(parts) == 0: continue
+            url_str = parts[0]
+            url = urlparse(parts[0])
+            text = " ".join(parts[1:]) if len(parts) > 1 else url_str
+
+            if is_relative(url) and url.path.endswith(".gmi"):
+                url_str = "build/md/" + url_str[:-4] + ".md"
+
+            output.append(f"* [{text}]({url_str})")
+
+        else:
+             output.append(l)
+
+    return "\n".join(output) + "\n"
+
 def main() -> None:
     args = parse_args()
 
@@ -256,9 +287,11 @@ def main() -> None:
 
     output = ""
     match args.format:
-        case "html":      output = format_html  (source, args)
-        case "gemini":    output = format_gemini(source, args)
+        case "html":   output = format_html(source, args)
+        case "gemini": output = format_gemini(source, args)
         case "gopher": output = format_gopher(source, args)
+        case "md":     output = format_md(source, args)
+        case _: output = "unknown target format."
 
     mtime = datetime.fromtimestamp(os.path.getmtime(args.gemtext))
     args.define.append(("MDATE",  f"{mtime.day} {mtime.strftime('%B %Y')}"))

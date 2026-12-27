@@ -55,18 +55,24 @@ def main():
         if html_rel.endswith(".gmi"):
             html_rel = html_rel[:-4] + ".html"
 
+        # .gmi to .html
+        md_rel = out_rel
+        if md_rel.endswith(".gmi"):
+            md_rel = md_rel[:-4] + ".md"
+
         # .gmi to 
-        gopher_rel = out_rel
-        if gopher_rel.endswith(".gmi"):
-            gopher_rel = gopher_rel[:-4]
+        # gopher_rel = out_rel.removesuffix(".gmi")
 
         html_out = OUT_DIR / "html" / html_rel
-        gem_out = OUT_DIR / "gemini" / out_rel
-        gopher_out = OUT_DIR / "gopher" / gopher_rel
+        md_out = OUT_DIR / "md" / md_rel
+        # gem_out = OUT_DIR / "gemini" / out_rel
+        # gopher_out = OUT_DIR / "gopher" / gopher_rel
 
         print(f"{path} -> {html_rel}")
+        print(f"{' ' * len(str(path))}  & {md_rel}")
 
         run_chef("html", html_out, path, ROOT / rel)
+        run_chef("md", md_out, path, ROOT / rel)
         # run_chef("gemini", gem_out, path, ROOT / rel)
         # run_chef("gopher", gopher_out, path, ROOT / rel)
 
