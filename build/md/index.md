@@ -25,7 +25,7 @@ I'm not a frontend developer, so this website isn't some flashy design project, 
 
 These are some of the larger projects that I have worked on recently. You can find more on my GitHub profile.
 
-* [Jalec - A complete compiler for a custom low-level programming language.](https://jalec.beauconstrictor.com)
+* [Jalec - A complete compiler for a custom low-level programming language.](https://beauconstrictor.com/jalec)
 * [Ozpex S6 - A computer architecture, and a journey through abstraction.](build/md/projects/ozpex-s6.md)
 * [OS/Micro - A full operating system stack and for the Ozpex Micro.](build/md/projects/os-micro.md)
 * [Madlad - A modular text editor for Unix.](build/md/projects/madlad.md)
