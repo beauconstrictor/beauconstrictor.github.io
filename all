@@ -11,7 +11,7 @@ CHEF = "./chef"
 VARS = [
     "-d", "NAME", "beauconstrictor",
     "-d", "EMAIL", "beau@beauconstrictor.com",
-    "-d", "ROOT", "/me",
+    "-d", "ROOT", "/",
     "-d", "UID", "77",
 ]
 
