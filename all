@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
+
+from datetime import datetime, timezone
+import xml.etree.ElementTree as ET
 from pathlib import Path
-import shutil
 import subprocess
+import shutil
 
 IN_DIR = Path("site")
 OUT_DIR = Path("build")
@@ -15,9 +18,9 @@ VARS = [
     "-d", "UID", "77",
 ]
 
-HOSTNAME = "tilde.team"
+HOSTNAME = "beauconstrictor.com"
 
-ROOT = Path("/~beauconstrictor")
+ROOT = Path("/jalec")
 
 def run_chef(fmt: str, out: Path, src: Path, online_path: Path):
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -35,6 +38,8 @@ def main():
     (OUT_DIR / "gopher").mkdir(parents=True, exist_ok=True)
     with open(str(OUT_DIR / "gopher" / "gophermap"), "w") as f:
         f.write(gophermap_msg)
+
+    sitemap_urls = [] 
 
     for path in IN_DIR.rglob("*"):
         rel = path.relative_to(IN_DIR)
@@ -75,6 +80,25 @@ def main():
         run_chef("md", md_out, path, ROOT / rel)
         # run_chef("gemini", gem_out, path, ROOT / rel)
         # run_chef("gopher", gopher_out, path, ROOT / rel)
+
+        if html_rel.endswith(".html"):
+            clean_path = html_rel.removesuffix("index.html")
+            url = f"https://{HOSTNAME}{ROOT.as_posix()}/{clean_path}"
+            lastmod = datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc).strftime("%Y-%m-%d")
+            sitemap_urls.append((url, lastmod))
+
+
+    urlset = ET.Element("urlset", xmlns="http://sitemaps.org")
+    for loc, lastmod in sorted(sitemap_urls):
+        url_el = ET.SubElement(urlset, "url")
+        ET.SubElement(url_el, "loc").text = loc
+        ET.SubElement(url_el, "lastmod").text = lastmod
+
+    tree = ET.ElementTree(urlset)
+    ET.indent(tree)
+    sitemap = OUT_DIR / "html" / "sitemap.xml"
+    tree.write(sitemap, encoding="utf-8", xml_declaration=True)
+    print(f"... -> {sitemap}")
 
 if __name__ == "__main__":
     main()
